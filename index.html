@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meterman Apprentice Trainer — Redding Electric Utility</title>
+<style>
+:root{
+  --navy:#0b2545; --navy2:#13315c; --amber:#ffb703; --amber2:#fb8500;
+  --green:#2a9d8f; --red:#e63946; --bg:#0d1b2a; --card:#13233a;
+  --text:#eef2f7; --muted:#9fb3c8; --line:#254061;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#0a1622);color:var(--text);min-height:100vh;}
+header{background:var(--navy);border-bottom:3px solid var(--amber);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:50;}
+header h1{font-size:1.15rem;margin:0;letter-spacing:.3px;}
+header h1 span{color:var(--amber);}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;}
+.stat{background:var(--navy2);border:1px solid var(--line);border-radius:8px;padding:6px 12px;text-align:center;min-width:70px;}
+.stat b{display:block;font-size:1rem;color:var(--amber);}
+main{max-width:960px;margin:0 auto;padding:20px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.levelcard{cursor:pointer;transition:transform .15s,border-color .15s;border-left:5px solid var(--line);}
+.levelcard:hover{transform:translateY(-2px);border-left-color:var(--amber);}
+.levelcard.locked{opacity:.45;cursor:not-allowed;}
+.levelcard.done{border-left-color:var(--green);}
+.levelcard h3{margin:0 0 6px;}
+.badgebar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.badge{background:var(--navy2);border:1px solid var(--amber);color:var(--amber);font-size:.72rem;padding:4px 8px;border-radius:20px;}
+.badge.locked{border-color:var(--line);color:var(--muted);opacity:.5;}
+button{background:var(--amber);color:#1a1a1a;border:none;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:.9rem;}
+button:hover{background:var(--amber2);}
+button.secondary{background:transparent;border:1px solid var(--line);color:var(--text);}
+button.secondary:hover{border-color:var(--amber);}
+button:disabled{opacity:.4;cursor:not-allowed;}
+.pill{display:inline-block;background:var(--navy2);border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:.75rem;color:var(--muted);margin-bottom:10px;}
+pre.diagram{background:#081120;border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;color:#8ecae6;font-size:.8rem;line-height:1.4;}
+.trick{background:#2b2110;border:1px solid var(--amber);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:.9rem;}
+.trick b{color:var(--amber);}
+.why{background:#0f2418;border:1px solid var(--green);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:.9rem;}
+.why b{color:var(--green);}
+.qopt{display:block;width:100%;text-align:left;background:var(--navy2);border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:.9rem;}
+.qopt:hover{border-color:var(--amber);}
+.qopt.correct{border-color:var(--green);background:#123326;}
+.qopt.wrong{border-color:var(--red);background:#33161a;}
+.qopt.disabled{cursor:default;}
+.explain{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--navy2);font-size:.85rem;border-left:3px solid var(--amber);}
+.progressbar{height:8px;background:var(--navy2);border-radius:4px;overflow:hidden;margin:6px 0 14px;}
+.progressbar>div{height:100%;background:linear-gradient(90deg,var(--amber),var(--green));}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+nav.tabs button{background:var(--navy2);color:var(--text);border:1px solid var(--line);}
+nav.tabs button.active{background:var(--amber);color:#1a1a1a;border-color:var(--amber);}
+.flashcard{background:var(--navy2);border:1px solid var(--line);border-radius:14px;padding:34px 20px;min-height:160px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.05rem;cursor:pointer;user-select:none;}
+.flashcard .side-label{position:absolute;top:10px;left:14px;font-size:.7rem;color:var(--muted);}
+.flashwrap{position:relative;}
+.examgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0;}
+.examgrid div{aspect-ratio:1;border-radius:4px;background:var(--navy2);border:1px solid var(--line);font-size:.65rem;display:flex;align-items:center;justify-content:center;}
+.examgrid div.answered{background:var(--green);color:#fff;}
+.examgrid div.current{outline:2px solid var(--amber);}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--amber);color:#1a1a1a;padding:12px 18px;border-radius:8px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.4);animation:fadeUp .3s ease;z-index:100;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.smallmuted{color:var(--muted);font-size:.8rem;}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.85rem;}
+td,th{border:1px solid var(--line);padding:6px 10px;text-align:left;}
+th{background:var(--navy2);}
+hr{border:none;border-top:1px solid var(--line);margin:16px 0;}
+.tag{display:inline-block;background:var(--navy2);border-radius:6px;padding:2px 8px;font-size:.7rem;color:var(--muted);margin-right:6px;}
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+</head>
+<body>
+<header>
+  <h1>⚡ Meterman <span>Apprentice</span> Trainer</h1>
+  <div class="stats" id="statsBar"></div>
+</header>
+<main id="app"></main>
+
+<script>
+/* ============================================================
+   METERMAN APPRENTICE TRAINER — Redding Electric Utility
+   Single-file interactive training app. Progress saved locally
+   in this browser, and synced across devices via Firebase
+   Realtime Database (see FIREBASE CONFIG below).
+   ============================================================ */
+
+const STORAGE_KEY = "reu_meterman_trainer_v1";
+
+/* ============================================================
+   FIREBASE CONFIG — paste your firebaseConfig object here
+   (from Firebase Console > Project Settings > Your apps > SDK
+   setup and configuration). Must include "databaseURL" for
+   Realtime Database sync to work. Leave as {} to run local-only.
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCzwczArqIm0wxjI24xkeMH6wfq6BFYHec",
+  authDomain: "meter-man-tech.firebaseapp.com",
+  databaseURL: "https://meter-man-tech-default-rtdb.firebaseio.com",
+  projectId: "meter-man-tech",
+  storageBucket: "meter-man-tech.firebasestorage.app",
+  messagingSenderId: "277506706966",
+  appId: "1:277506706966:web:112913afb5ac191093ef37",
+  measurementId: "G-F98LHSLYS4",
+};
+const PAIR_CODE_KEY = "reu_meterman_pair_code_v1";
+
+/* ---------------- BADGES ---------------- */
+const BADGES = [
+  {id:"fund", name:"Fundamentals Apprentice", desc:"Completed Level 1: Electrical Fundamentals", level:1},
+  {id:"phase3", name:"Three-Phase Explorer", desc:"Completed Level 2: Three-Phase Fundamentals", level:2},
+  {id:"ct", name:"CT Apprentice", desc:"Completed Level 3: Current Transformers", level:3},
+  {id:"pt", name:"PT Apprentice", desc:"Completed Level 4: Potential Transformers", level:4},
+  {id:"comm", name:"Commercial Meterman", desc:"Completed Level 5: Commercial Metering", level:5},
+  {id:"calc", name:"Calculation Wizard", desc:"Completed Level 6: Meter Reading & Calculations", level:6},
+  {id:"detective", name:"Meter Detective", desc:"Completed Level 7: Troubleshooting", level:7},
+  {id:"journeyman", name:"Journeyman Meterman", desc:"Passed the 100-question Apprenticeship Exam (80%+)", level:8},
+  {id:"streak3", name:"On The Job — 3 Day Streak", desc:"Used the trainer 3 days in a row", special:true},
+  {id:"flash50", name:"Flash Card Fanatic", desc:"Reviewed 50 flash cards", special:true},
+];
+
+/* ---------------- LESSON CONTENT ---------------- */
+const LESSONS = [
+// ===================== LEVEL 1 =====================
+{level:1, id:"l1-1", title:"Voltage, Current & Resistance", tag:"Fundamentals",
+content:`
+<p>Every electrical circuit runs on three basic quantities. Think of water in a pipe:</p>
+<pre class="diagram">
+  VOLTAGE (V)   = water PRESSURE pushing the water  → measured in Volts
+  CURRENT (I)   = how much water FLOWS per second    → measured in Amps
+  RESISTANCE(R) = how NARROW the pipe is (restricts flow) → measured in Ohms
+
+     [Pump/Pressure] --V--> ~~~~pipe~~~~ --I(flow)--> [Load]
+                                 ^R (restriction)
+</pre>
+<p>These three are locked together by <b>Ohm's Law</b>:</p>
+<pre class="diagram">
+        V = I × R        I = V / R        R = V / I
+</pre>
+<p>Example: You measure 120V across a residential meter socket load that draws 12A. Resistance of that load = 120 / 12 = <b>10 ohms</b>.</p>
+<div class="trick"><b>Memory trick:</b> "VIR" — like the pyramid. Cover the letter you want to solve for; the other two show you whether to multiply or divide. Cover V → I next to R means I×R. Cover I → V over R means V/R.</div>
+<div class="why"><b>Why it matters in the field:</b> Every troubleshooting call starts here. If voltage is present but current is zero, you likely have an open circuit (broken wire, blown fuse, open CT). If current is present but no voltage reads, you likely have a short or a wiring fault.</div>`,
+quiz:[
+ {q:"What is voltage most like in the water-pipe analogy?",options:["Flow rate","Pressure","Pipe width","Pipe length"],answer:1,explain:"Voltage is the pressure that pushes current through a circuit, just like water pressure pushes water through a pipe."},
+ {q:"A load has 240V across it and draws 20A. What is its resistance?",options:["12 ohms","4,800 ohms","0.083 ohms","260 ohms"],answer:0,explain:"R = V/I = 240/20 = 12 ohms."},
+ {q:"If resistance increases and voltage stays the same, what happens to current?",options:["Current increases","Current decreases","Current stays the same","Voltage changes instead"],answer:1,explain:"I = V/R. If R goes up and V is constant, I must go down — more resistance chokes off flow, just like a narrower pipe."},
+ {q:"Which unit measures electrical resistance?",options:["Volt","Amp","Ohm","Watt"],answer:2,explain:"Resistance is measured in Ohms, symbol Ω."},
+ {q:"A technician measures voltage present at a meter base but zero current draw on a known energized load. What does this most likely indicate?",options:["A short circuit","An open circuit somewhere in the load path","Overvoltage","Normal operation"],answer:1,explain:"Voltage with no current flow points to an open (broken) path — like a closed valve stopping water flow even though pressure is present upstream."}
+]},
+
+{level:1, id:"l1-2", title:"Power: Watts & Kilowatts", tag:"Fundamentals",
+content:`
+<p><b>Power</b> is the rate energy is used — how fast work gets done. In DC or resistive single-phase circuits:</p>
+<pre class="diagram">
+        P (Watts) = V × I
+        1,000 Watts = 1 Kilowatt (kW)
+        Energy used over time = kWh (kilowatt-hours) — this is what you bill on
+</pre>
+<p>Example: A residential customer's water heater pulls 240V at 20A. Power = 240 × 20 = 4,800W = <b>4.8 kW</b>. If it runs for 2 hours, energy used = 4.8 kW × 2 hr = <b>9.6 kWh</b> — that's the number that shows up on the meter register and the bill.</p>
+<div class="trick"><b>Memory trick:</b> "Power is a snapshot, Energy is a movie." Watts/kW = power right now. kWh = power × time = what actually gets billed.</div>
+<div class="why"><b>Why it matters:</b> The meter doesn't measure Watts directly for billing — it accumulates kWh over time. Understanding this distinction is critical once you get into demand metering (Level 5/6), where utilities bill BOTH energy (kWh) and peak demand (kW).</div>`,
+quiz:[
+ {q:"How many watts are in 1 kilowatt?",options:["10","100","1,000","1,000,000"],answer:2,explain:"kilo = 1,000, so 1 kW = 1,000 W."},
+ {q:"A load draws 120V at 15A. What is the power in watts?",options:["8W","135W","1,800W","2,000W"],answer:2,explain:"P = V × I = 120 × 15 = 1,800W."},
+ {q:"A 3kW load runs for 4 hours. How much energy (kWh) was used?",options:["3 kWh","0.75 kWh","7 kWh","12 kWh"],answer:3,explain:"Energy = Power × Time = 3kW × 4hr = 12 kWh."},
+ {q:"What does a residential kWh meter actually accumulate for billing?",options:["Instantaneous voltage","Instantaneous power (kW)","Energy over time (kWh)","Resistance"],answer:2,explain:"Meters register kWh — the total energy consumed over time, not a single instant of power."},
+ {q:"Which best describes the difference between kW and kWh?",options:["They are the same thing","kW is power (rate), kWh is energy (rate × time)","kWh is power, kW is energy","kW only applies to three-phase"],answer:1,explain:"kW is an instantaneous rate. kWh is that rate sustained over time — the actual quantity of energy consumed."}
+]},
+
+{level:1, id:"l1-3", title:"Power Factor", tag:"Fundamentals",
+content:`
+<p>Not all current does useful work. In circuits with motors, transformers, or fluorescent ballasts, current and voltage fall slightly out of step ("out of phase"). <b>Power Factor (PF)</b> measures how well-aligned they are.</p>
+<pre class="diagram">
+   Apparent Power (kVA) = V × I   ← what the wires actually carry
+   Real Power (kW)      = the power that does actual work
+   Power Factor = Real Power (kW) / Apparent Power (kVA)
+
+   Voltage  ~~~~/\\~~~~/\\~~~~
+   Current  ~~~/\\~~~/\\~~~~~   ← current lags behind voltage = poor PF
+            (inductive load: motors, transformers)
+</pre>
+<p>PF of 1.0 (100%) = perfect, all current does useful work. PF of 0.8 means only 80% of the current the utility delivers is doing real work — the rest is "reactive" current that still loads the wires and equipment but doesn't turn into usable energy.</p>
+<div class="trick"><b>Memory trick:</b> Think of a beer mug. Apparent power (kVA) is the whole mug — beer + foam. Real power (kW) is just the beer. Power factor is the percentage of the mug that's actually beer, not foam.</div>
+<div class="why"><b>Why it matters:</b> Commercial/industrial customers with big motors often have poor power factor, and many utilities bill demand charges partly based on kVA, not just kW — so a customer's power factor directly affects their bill. You'll see PF come up again in Level 5/6 with demand metering.</div>`,
+quiz:[
+ {q:"What does a power factor of 1.0 mean?",options:["No power is being used","Voltage and current are perfectly in phase — all current does real work","The load is purely reactive","The meter is broken"],answer:1,explain:"PF=1.0 means voltage and current rise and fall together — every amp delivered does useful work."},
+ {q:"What causes voltage and current to fall out of phase?",options:["Resistive loads like toasters","Inductive/reactive loads like motors and transformers","High voltage alone","Long wire runs only"],answer:1,explain:"Inductive loads (motors, transformers, ballasts) cause current to lag voltage, lowering power factor."},
+ {q:"Apparent power is measured in what unit?",options:["kW","kWh","kVA","Ohms"],answer:2,explain:"Apparent power = V × I, measured in kVA (kilovolt-amps) — the 'whole mug' including reactive power."},
+ {q:"A customer has 100 kVA apparent power and a power factor of 0.85. What is their real power (kW)?",options:["100 kW","85 kW","115 kW","15 kW"],answer:1,explain:"kW = kVA × PF = 100 × 0.85 = 85 kW."},
+ {q:"Why do utilities care about a commercial customer's power factor?",options:["It has no effect on billing","Poor PF means more current flows for the same real work, straining equipment — many utilities factor this into demand billing","It only matters for residential customers","It affects voltage color only"],answer:1,explain:"Low PF customers draw more current for the same useful power, so utilities often bill demand partly on kVA or apply PF penalties."}
+]},
+
+{level:1, id:"l1-4", title:"Single-Phase vs. Three-Phase", tag:"Fundamentals",
+content:`
+<p>You already know single-phase — nearly every house you've metered runs on it. It's one AC voltage waveform rising and falling 60 times a second.</p>
+<pre class="diagram">
+SINGLE-PHASE (residential):
+   ~~~~\\      /\\      /\\      /~~~~   one wave, one "push" of power
+
+THREE-PHASE (commercial/industrial):
+   A: ~~/\\~~/\\~~/\\~~
+   B: ~~~~/\\~~/\\~~/\\~   (shifted 120° behind A)
+   C: ~~~~~~/\\~~/\\~~/\\  (shifted 120° behind B)
+
+   Three waveforms, evenly spaced 120° apart, riding on 3 (or 4) wires.
+</pre>
+<p>Because the three waves are staggered, when one phase is at zero, the other two are still delivering power — the combined power delivered is smooth and constant, not pulsing on and off like single-phase.</p>
+<div class="trick"><b>Memory trick:</b> Single-phase is one person paddling a boat — power surges and dips with every stroke. Three-phase is three people paddling offset from each other — the boat glides at constant speed. That's why every big motor in industry runs three-phase: smooth, constant torque, no stalling at the "zero crossing."</div>
+<div class="why"><b>Why it matters for you:</b> As a Meterman you'll move from single-phase resi meters onto three-phase commercial/industrial services. The metering equipment, wiring, and calculations all get more complex because you're now tracking three voltages and three currents instead of one. Level 2 builds this out in full.</div>`,
+quiz:[
+ {q:"How many degrees apart are the three voltage waveforms in a three-phase system?",options:["90°","120°","180°","60°"],answer:1,explain:"Three-phase voltages are evenly spaced 120° apart (360°/3 phases = 120°)."},
+ {q:"Why do industrial motors typically run on three-phase power instead of single-phase?",options:["It's cheaper to wire","It delivers smooth, constant power instead of pulsing power, so motors run more efficiently and don't stall","Three-phase motors need no maintenance","Single-phase motors can't exceed 120V"],answer:1,explain:"Because the three phases are staggered, combined power delivery stays constant, giving steady torque with no zero-power moments."},
+ {q:"How many 'hot' wires are typically involved in a basic three-phase system (not counting neutral/ground)?",options:["1","2","3","4"],answer:2,explain:"Three-phase power uses three phase (hot) conductors, labeled A, B, and C."},
+ {q:"Which type of customer is most likely to be on three-phase service?",options:["A single-family home","A small commercial building or industrial plant with large motors","A residential duplex","A single outdoor light fixture"],answer:1,explain:"Three-phase is used where large, constant, efficient power delivery matters most — commercial and industrial services with motor loads."},
+ {q:"What happens to total power delivery in three-phase compared to single-phase?",options:["It pulses more","It stays essentially constant because the phases overlap","It stops every 120°","There is no difference"],answer:1,explain:"Because the three waves are offset, at least one phase is always delivering substantial power — total power stays smooth and constant."}
+]},
+
+// ===================== LEVEL 2 =====================
+{level:2, id:"l2-1", title:"Why Three-Phase & The Big Picture", tag:"Three-Phase",
+content:`
+<p>Utilities generate and transmit power in three-phase because it moves far more power through far less copper than three separate single-phase circuits would.</p>
+<pre class="diagram">
+  To deliver the SAME power:
+  3 separate single-phase circuits = 6 conductors (2 per circuit)
+  1 three-phase circuit            = 3 or 4 conductors total
+
+  Three-phase generator (simplified):
+        A ●─────────────
+       /  \\
+   N ●     ● (120° apart, spinning together)
+       \\  /
+        C ●─────────────      B ●─────────────
+</pre>
+<p>At the generating plant, three coil sets are physically spaced 120° apart around the generator shaft. As the shaft spins, each coil produces a voltage wave offset from the others by 120° — that's where three-phase comes from at its source.</p>
+<div class="why"><b>Why utilities use it:</b> Less copper for the same power = lower cost. Smooth constant power = motors run efficiently without vibration/stalling. Three-phase transformers are also more efficient than three single-phase units for the same total capacity.</div>`,
+quiz:[
+ {q:"Why is three-phase more efficient to transmit than the equivalent single-phase power?",options:["It requires more conductors","It delivers the same power with fewer conductors, saving copper and losses","It runs at a different frequency","It doesn't require transformers"],answer:1,explain:"Three-phase moves more power per conductor than single-phase, cutting copper costs and line losses for the same delivered power."},
+ {q:"Where does the 120° phase offset actually originate?",options:["In the meter","From physically separated coil windings spaced 120° apart in the generator","From the transformer only","From the customer's load"],answer:1,explain:"Generator windings are physically spaced 120° apart around the rotor; as it spins, each winding produces a voltage wave offset by 120°."},
+ {q:"Compared to three separate single-phase circuits delivering equal power, three-phase typically needs:",options:["The same number of conductors","More conductors","Fewer conductors","Twice the conductors"],answer:2,explain:"Three-phase shares work across 3 (or 4) conductors instead of needing 2 conductors for each of three separate single-phase circuits (6 total)."}
+]},
+
+{level:2, id:"l2-2", title:"Wye (Y) Systems", tag:"Three-Phase",
+content:`
+<p>In a <b>Wye (Y)</b> connection, all three phase windings connect to one common point — the neutral. Picture the letter "Y": three legs meeting in the center.</p>
+<pre class="diagram">
+             A
+             |
+             |
+      N -----●-----  (neutral, center point)
+            / \\
+           /   \\
+          C     B
+
+  Line-to-Neutral voltage (each leg to center) = "phase voltage"
+  Line-to-Line voltage (leg to leg)            = phase voltage × √3 (1.732)
+</pre>
+<p>Common utility example: 120/208V wye. Line-to-neutral = 120V (same as a house outlet). Line-to-line = 120 × 1.732 = <b>208V</b>. That's why office buildings often run 120V lighting/outlets AND 208V three-phase equipment off the very same service.</p>
+<div class="trick"><b>Memory trick:</b> "Wye needs √3 to fly." Whenever you're on a wye system and need line-to-line voltage from line-to-neutral (or vice versa), multiply/divide by 1.732.</div>
+<div class="why"><b>Why it matters:</b> Wye systems give you TWO usable voltages from one service — that flexibility is exactly why most commercial buildings are fed 120/208V or 277/480V wye. As a Meterman, recognizing "is this a wye service" tells you immediately what voltages to expect at the meter.</div>`,
+quiz:[
+ {q:"In a Wye system, what connects all three phase windings together?",options:["Nothing, they're isolated","A common neutral point","The ground rod only","The meter base"],answer:1,explain:"A Wye system's defining feature is that all three windings share one common neutral connection point, forming the shape of a 'Y'."},
+ {q:"On a 120/208V wye service, what is the line-to-line voltage?",options:["120V","150V","208V","240V"],answer:2,explain:"Line-to-line = line-to-neutral × √3 = 120 × 1.732 ≈ 208V."},
+ {q:"What is the formula relating phase (line-to-neutral) voltage to line-to-line voltage in a wye system?",options:["Line-to-line = phase voltage × 2","Line-to-line = phase voltage × √3","Line-to-line = phase voltage ÷ √3","They are always equal"],answer:1,explain:"Multiply line-to-neutral voltage by √3 (≈1.732) to get line-to-line voltage in a wye system."},
+ {q:"A 277/480V wye service is common in what setting?",options:["Residential homes only","Commercial buildings needing 277V for lighting and 480V for larger equipment","Farms only","Streetlights only"],answer:1,explain:"277/480V wye is standard for larger commercial/industrial buildings — 277V commonly feeds fluorescent/LED lighting ballasts, 480V feeds motors and larger equipment."},
+ {q:"If a wye system reads 480V line-to-line, what is the approximate line-to-neutral voltage?",options:["480V","277V","208V","120V"],answer:1,explain:"480 ÷ 1.732 ≈ 277V — this is why 277/480V is the standard wye voltage pair."}
+]},
+
+{level:2, id:"l2-3", title:"Delta Systems", tag:"Three-Phase",
+content:`
+<p>In a <b>Delta</b> connection, the three windings connect end-to-end forming a triangle (the Greek letter Δ) — there's no natural center/neutral point.</p>
+<pre class="diagram">
+          A●───────────●B
+            \\         /
+             \\       /
+              \\     /
+               \\   /
+                \\ /
+                 ●C
+
+   Line-to-Line voltage = Phase (winding) voltage  (NO √3 needed — they're the same)
+</pre>
+<p>Standard delta doesn't have a neutral, so it can't natively deliver a separate lower voltage for lighting. Utilities solve this with an <b>Open Delta with a "high leg"</b> (also called "wild leg" or "orange leg"): one winding is center-tapped to create a neutral for 120V loads, but the third phase-to-neutral voltage on that setup is NOT 120V — it's around <b>208V</b>, which will damage 120V equipment if wired incorrectly.</p>
+<pre class="diagram">
+  240V Delta with High Leg (4-wire delta):
+       A ---- 120V to N ---- (normal leg)
+       B ---- 120V to N ---- (normal leg)
+       C ---- 208V to N! ---- ⚠ "HIGH LEG" / "WILD LEG" — NEVER connect 120V loads here
+       A-B, B-C, A-C all = 240V line-to-line
+</pre>
+<div class="trick"><b>Memory trick:</b> "Delta looks like a triangle and stays true — line-to-line equals phase voltage, no math needed." For the high leg: it's traditionally marked with ORANGE tape/wire per NEC — "orange means danger, don't put 120V loads there."</div>
+<div class="why"><b>Why it matters:</b> Misidentifying a high-leg delta service as a straight wye — or landing a meter/load on the wild leg — causes serious overvoltage damage. Always verify phase-to-neutral voltage on EACH leg before assuming a standard 120V wye.</div>`,
+quiz:[
+ {q:"In a standard Delta connection, how does line-to-line voltage compare to phase (winding) voltage?",options:["Line-to-line = phase × √3","Line-to-line = phase voltage (they're equal)","Line-to-line = phase ÷ 2","There is no line-to-line voltage in delta"],answer:1,explain:"Unlike wye, delta windings ARE the line-to-line connections, so line-to-line voltage equals phase (winding) voltage directly."},
+ {q:"What is the 'high leg' (wild leg) of a 4-wire delta system?",options:["A normal 120V leg","A center-tap creating a neutral, where the third phase reads roughly 208V to neutral instead of 120V","An extra ground wire","A backup neutral"],answer:1,explain:"The high leg is the phase NOT involved in the center-tap; its voltage to neutral is about 208V (1.732 × 120), far higher than the other two legs' 120V."},
+ {q:"By NEC convention, how is the high leg typically identified in the field?",options:["Green wire","Orange wire/tape","No marking is required","Blue wire"],answer:1,explain:"NEC requires the high leg be identified, traditionally with orange marking, to warn techs never to connect single-pole 120V loads to it."},
+ {q:"What happens if a 120V load is mistakenly connected to the high leg of a delta system?",options:["Nothing, it works fine","The load sees roughly 208V instead of 120V and will likely be damaged","It automatically gets protected","Voltage drops to 0V"],answer:1,explain:"The high leg carries ~208V to neutral — connecting standard 120V equipment there causes overvoltage and likely destroys the equipment."},
+ {q:"Why is verifying phase-to-neutral voltage on each leg important before landing equipment?",options:["It isn't important","To catch high-leg delta services before connecting 120V loads incorrectly","Only for wye systems","Voltage is always the same on every leg"],answer:1,explain:"A high-leg delta LOOKS like it has a neutral, but one leg is NOT safe for 120V loads — checking each leg individually prevents costly damage."}
+]},
+
+{level:2, id:"l2-4", title:"Balanced vs. Unbalanced Loads", tag:"Three-Phase",
+content:`
+<p>A <b>balanced</b> three-phase load draws equal current on all three phases (A, B, and C). An <b>unbalanced</b> load draws unequal current on one or more phases.</p>
+<pre class="diagram">
+  BALANCED:      A=20A   B=20A   C=20A   → Neutral current ≈ 0A
+  UNBALANCED:    A=25A   B=18A   C=12A   → Neutral carries the difference
+</pre>
+<p>In a perfectly balanced wye system, the currents from all three phases cancel out at the neutral point — the neutral carries little to no current. When loads are unbalanced (very common in real buildings — lighting on one phase, a big single-phase piece of equipment on another), the neutral has to carry the imbalance.</p>
+<div class="trick"><b>Memory trick:</b> Think of three people pulling a rope in a perfect triangle, all equally — the center point doesn't move. If one person pulls harder, the center gets dragged — that "drag" is the current showing up on the neutral.</div>
+<div class="why"><b>Why it matters:</b> Excess neutral current from imbalance can indicate wiring problems, cause voltage fluctuation between phases, and on the metering side, if your CTs are reading imbalanced current incorrectly (bad connection, wrong ratio on one leg) it directly skews the customer's kWh accuracy. Always check current balance across all three phases when troubleshooting a three-phase meter.</div>`,
+quiz:[
+ {q:"In a perfectly balanced three-phase wye load, what is the neutral current?",options:["Equal to the phase current","Approximately zero","Always 208A","Double the phase current"],answer:1,explain:"When all three phase currents are equal and 120° apart, they cancel at the neutral point, leaving little to no neutral current."},
+ {q:"What causes an unbalanced load in a commercial building?",options:["Perfectly even load distribution","Uneven distribution of single-phase loads (lighting, equipment) across the three phases","Only three-phase motors being connected","Nothing — all buildings are automatically balanced"],answer:1,explain:"Real buildings mix single-phase loads (lighting circuits, receptacles, small equipment) that often aren't split evenly across all three phases."},
+ {q:"Phase currents read A=30A, B=30A, C=30A. Is this load balanced or unbalanced?",options:["Balanced","Unbalanced","Cannot be determined","Overloaded"],answer:0,explain:"Equal current on all three phases (30A/30A/30A) is the definition of a balanced load."},
+ {q:"Why should a Meterman check current balance across all three phases when troubleshooting?",options:["It's not useful information","Imbalance can reveal wiring faults or bad CT connections that skew billing accuracy","Balance never changes","Only voltage balance matters"],answer:1,explain:"An unexpectedly large imbalance often points to a real wiring issue, failing equipment, or a metering fault (like a poor CT connection) — all worth investigating."},
+ {q:"What does high, unexpected neutral current on an otherwise 'balanced-looking' service suggest?",options:["Everything is normal","Possible unbalance between phases or a wiring/connection issue worth investigating","The meter is over-registering on purpose","Nothing related to metering"],answer:1,explain:"Since balanced phases should produce near-zero neutral current, unexpected neutral current is a red flag for imbalance or a fault."}
+]},
+
+// ===================== LEVEL 3 =====================
+{level:3, id:"l3-1", title:"What CTs Do & Why We Use Them", tag:"CTs",
+content:`
+<p>A <b>Current Transformer (CT)</b> is a donut-shaped (or bar-type) transformer that a phase conductor passes through. Its job: take a large primary current (like 400A) and produce a small, precisely-scaled secondary current (like 5A) that a standard meter can safely measure.</p>
+<pre class="diagram">
+   Primary conductor (400A) ────────▶────────
+                       \\   passes through   /
+                        \\   the CT window   /
+                         (=========CT=========)
+                                  |  |
+                            secondary leads (5A)
+                                  |  |
+                              [ METER ]
+
+   CT RATIO example: 400:5  (400A primary produces 5A secondary)
+</pre>
+<p>Meters are only built to safely handle up to a certain current (commonly 20A or less for a "class 20" meter). Services over that need CTs to scale the current down to a safe, standardized secondary range — almost always ending in <b>5A</b> at full load.</p>
+<div class="trick"><b>Memory trick:</b> A CT is a "current translator" — it speaks the language of big industrial current (hundreds of amps) and translates it down into a small language (5A) that the meter understands.</div>
+<div class="why"><b>Why it matters:</b> Without CTs, you'd need meters built to handle 400A, 800A, or more directly — impractical, expensive, and dangerous. CTs let one standardized small meter safely and accurately measure any size service, as long as you know the ratio (next lesson).</div>`,
+quiz:[
+ {q:"What is the primary purpose of a Current Transformer (CT) in metering?",options:["To increase voltage","To scale down a large primary current to a small, standardized secondary current the meter can safely read","To store energy","To convert AC to DC"],answer:1,explain:"CTs proportionally step down high line current to a small, safe secondary current (typically ending at 5A) for the meter to measure."},
+ {q:"What secondary current does a CT typically produce at full rated load?",options:["1A","5A","100A","240A"],answer:1,explain:"5A is the industry-standard secondary rating for metering CTs at full rated primary current."},
+ {q:"Why can't a standard residential-style meter be used directly on a 400A commercial service without CTs?",options:["It could, no issue","The meter isn't built to safely carry that much current directly — CTs scale it down first","400A is too low for a meter","Meters don't work with three-phase"],answer:1,explain:"Standard meters are only rated for modest current directly (often 20A or less); anything larger needs CTs to scale current down safely."},
+ {q:"In a 400:5 CT, what does the '400' represent?",options:["Secondary current rating","Primary current rating (at full load)","Voltage rating","Meter class"],answer:1,explain:"The first number in a CT ratio (400:5) is the primary (line) current at full CT rating; the second is the secondary output (5A)."},
+ {q:"What does a CT allow a utility to do with one standardized meter design?",options:["Only meter single-phase residential loads","Accurately meter services of many different current sizes by pairing the right CT ratio with the same meter","Eliminate the need for a meter entirely","Increase customer voltage"],answer:1,explain:"By choosing the correct CT ratio for the service size, the same standard meter can accurately measure a wide range of actual currents."}
+]},
+
+{level:3, id:"l3-2", title:"CT Ratios & Meter Multipliers", tag:"CTs",
+content:`
+<p>The <b>CT ratio</b> tells you how much to scale the meter's reading back up to get the real-world value. Since the meter only sees the small secondary current, its register reads LOW — you must multiply.</p>
+<pre class="diagram">
+   CT Ratio = Primary Rating / Secondary Rating
+   Example: 400:5  →  400 / 5 = 80   ← this "80" is the CT multiplier
+
+   Actual current = Meter-indicated current × CT multiplier
+   Actual kWh     = Register reading difference × Multiplier
+</pre>
+<p>Worked example: A CT-rated meter has a 200:5 CT (multiplier = 40). The register shows the customer used 500 kWh this month (raw register difference). Actual energy billed = 500 × 40 = <b>20,000 kWh</b>.</p>
+<p>If there's ALSO a PT involved (Level 4), the full meter multiplier = CT ratio × PT ratio.</p>
+<div class="trick"><b>Memory trick:</b> "The meter is nearsighted — it only sees the tiny secondary current, so we multiply to see the true picture." Always double-check the multiplier is correctly programmed into the meter/billing system — this single number can 40x an entire bill.</div>
+<div class="why"><b>Why it matters:</b> Getting the multiplier wrong is one of the most common (and costly) metering errors in the industry — it can cause massive under- or over-billing for months before anyone notices. Always verify CT ratio matches what's actually installed AND what's programmed in the meter/billing system.</div>`,
+quiz:[
+ {q:"A CT is rated 600:5. What is its multiplier?",options:["5","120","600","3,000"],answer:1,explain:"Multiplier = Primary ÷ Secondary = 600 ÷ 5 = 120."},
+ {q:"A CT-rated meter with a multiplier of 40 shows a register difference of 300 kWh this month. What is the actual billed energy?",options:["300 kWh","340 kWh","7.5 kWh","12,000 kWh"],answer:3,explain:"Actual kWh = register difference × multiplier = 300 × 40 = 12,000 kWh."},
+ {q:"Why does a CT-rated meter's raw register read lower than actual usage?",options:["It's broken","The meter only measures the small scaled-down secondary current, not the full primary current","Meters always under-report on purpose","It doesn't — it reads exactly actual usage"],answer:1,explain:"The meter measures only the CT's secondary current (e.g. 5A), which represents a fraction of the true primary current — hence needing a multiplier to restore the true value."},
+ {q:"What is the biggest real-world risk of an incorrect CT multiplier being programmed into the billing system?",options:["No risk, it self-corrects","Significant under- or over-billing that can go undetected for a long time","The meter will stop working","It only affects voltage readings"],answer:1,explain:"A wrong multiplier directly scales every kWh reported — a mistake here can misbill a customer by huge amounts for as long as it goes unnoticed."},
+ {q:"If both a CT and a PT are used on the same service, how do you calculate the full multiplier?",options:["Add CT ratio + PT ratio","CT ratio × PT ratio","Only use the CT ratio","Only use the PT ratio"],answer:1,explain:"With both a CT and PT involved, the total multiplier is CT ratio multiplied by PT ratio."}
+]},
+
+{level:3, id:"l3-3", title:"CT Polarity & Safety", tag:"CTs",
+content:`
+<p><b>Polarity</b> tells the meter which direction current is actually flowing through the CT, so it can correctly calculate power direction and phase relationships. CTs are marked H1/H2 (primary) and X1/X2 (secondary).</p>
+<pre class="diagram">
+   CORRECT POLARITY:
+   Source ──H1[CT]H2── Load        X1 ── to meter ── X2
+   (current enters H1, matching polarity marks line up)
+
+   REVERSED POLARITY:
+   Source ──H2[CT]H1── Load        (installed backwards)
+   → Meter sees current 180° out of phase → registers LOW, ZERO, or even REVERSE
+</pre>
+<div class="trick"><b>Memory trick:</b> "H1 sees the Source first." If you install the CT backwards, the meter's math for power direction gets flipped — like reading a compass upside down, you end up walking the wrong way even though you're using the same map.</div>
+<hr>
+<h4>⚠ CT SAFETY — THE #1 RULE</h4>
+<p><b>NEVER open (disconnect) the secondary circuit of an energized CT.</b> Under normal use, the CT secondary is basically short-circuited through the meter's low-impedance current coil. If you break that circuit while the primary is still energized, the CT tries to maintain the same magnetic flux — and since there's now nowhere for secondary current to go, it generates an extremely high, dangerous secondary VOLTAGE (potentially thousands of volts) across the open terminals.</p>
+<pre class="diagram">
+  Normal:  CT secondary → [near 0 ohms through meter] → safe, low voltage
+  Opened:  CT secondary → [open circuit, infinite ohms] → voltage spikes dangerously high!
+                                                          ⚡ shock/arc/fire/equipment damage risk
+</pre>
+<div class="why"><b>Why it matters:</b> This is one of the most important safety rules in all of metering. Before removing a meter or working on CT secondary wiring on an energized service, you MUST short the CT secondary leads first (many meter sockets have a built-in shorting mechanism in the test switch/meter blade). Never skip this step.</div>`,
+quiz:[
+ {q:"What do the H1/H2 and X1/X2 markings on a CT represent?",options:["H1/H2 = secondary, X1/X2 = primary","H1/H2 = primary terminals, X1/X2 = secondary terminals","Both are secondary terminals","Voltage ratings"],answer:1,explain:"H1/H2 mark the primary (line) side; X1/X2 mark the secondary side that connects to the meter."},
+ {q:"What happens if a CT is installed with reversed polarity?",options:["Nothing, it still works correctly","The meter can register low, zero, or even reversed energy readings","The CT ratio changes","Voltage increases"],answer:1,explain:"Reversed polarity flips the phase relationship the meter uses to calculate power direction, causing inaccurate or reversed billing."},
+ {q:"What is the #1 safety rule regarding an energized CT's secondary circuit?",options:["Never let it touch ground","Never open (disconnect) it while energized — it can generate dangerously high voltage","Always disconnect it before testing voltage","Keep it as close to the primary as possible"],answer:1,explain:"Opening an energized CT's secondary removes its normal low-impedance path, causing the CT to generate very high, dangerous voltage trying to maintain flux."},
+ {q:"Why does an open CT secondary generate high voltage instead of just stopping current?",options:["It doesn't — voltage stays the same","The CT tries to maintain its magnetic flux with nowhere for the current to go, forcing voltage to spike","CTs are voltage sources, not current sources","This only happens with PTs, not CTs"],answer:1,explain:"A CT behaves as a current source; interrupting its only path forces the induced voltage across the open terminals to climb, sometimes to thousands of volts."},
+ {q:"Before removing a meter from an energized CT-rated service, what must be done to the CT secondary circuit?",options:["Nothing special is needed","It must be shorted (bridged) using the test switch/shorting mechanism before disconnecting","It should be left open","It should be grounded permanently"],answer:1,explain:"Shorting the CT secondary provides a safe path for current before you break the connection to the meter, preventing a dangerous voltage spike."}
+]},
+
+{level:3, id:"l3-4", title:"CT Testing & Field Troubleshooting", tag:"CTs",
+content:`
+<p>Common field checks for a CT-metered service:</p>
+<table>
+<tr><th>Test</th><th>What it checks</th><th>Typical tool</th></tr>
+<tr><td>Ratio test</td><td>Confirms actual CT ratio matches nameplate/programmed value</td><td>CT ratio tester / current injection</td></tr>
+<tr><td>Polarity test</td><td>Confirms H1/X1 relationship is correct</td><td>Polarity tester, or DC battery + galvanometer method</td></tr>
+<tr><td>Burden test</td><td>Confirms secondary circuit resistance/impedance is within CT's rated burden</td><td>Burden tester</td></tr>
+<tr><td>Insulation resistance</td><td>Checks for insulation breakdown between windings</td><td>Megohmmeter (Megger)</td></tr>
+<tr><td>Saturation check</td><td>Confirms CT isn't saturating (losing accuracy) at high current</td><td>Current injection + waveform check</td></tr>
+</table>
+<div class="why"><b>Field scenario:</b> A commercial account's bill suddenly drops 60% with no change in the customer's operations. First things to check: Is a CT open or shorted? Is a phase missing? Has someone bypassed a CT? Low/dropped registration on a previously stable account is one of the biggest red flags for a CT problem or meter tampering, and should always be investigated.</div>`,
+quiz:[
+ {q:"What does a CT ratio test confirm?",options:["The voltage rating of the meter","That the installed CT's actual ratio matches its nameplate and the programmed multiplier","The color of the wire insulation","The customer's power factor"],answer:1,explain:"A ratio test verifies the CT is truly transforming current at the ratio it's labeled and programmed for — catching wrong CTs or wiring errors."},
+ {q:"Which tool is used to check for insulation breakdown in a CT's windings?",options:["Megohmmeter (Megger)","Voltmeter only","Clamp-on ammeter","Multimeter continuity only"],answer:0,explain:"A megohmmeter (Megger) applies a high test voltage to detect insulation resistance breakdown between windings."},
+ {q:"A commercial customer's bill suddenly drops 60% with no change in their operations. What should a Meterman suspect first?",options:["Nothing, this is normal seasonal variation","A possible CT problem (open, shorted, bypassed) or missing phase — investigate immediately","The customer is using less power factor","The utility rate structure changed"],answer:1,explain:"A sudden unexplained drop in registration is a classic sign of a metering fault or tampering and should be investigated right away."},
+ {q:"What does a burden test verify?",options:["The physical weight of the CT","That the secondary circuit's resistance/impedance is within the CT's rated capacity","The customer's total energy usage","The primary voltage rating"],answer:1,explain:"Burden refers to the total impedance the CT secondary must drive (wiring + meter); testing confirms it's within the CT's design rating for accuracy."},
+ {q:"Why is CT saturation a concern at very high fault or inrush currents?",options:["It isn't a concern","At high enough current, the CT core saturates and can no longer accurately transform current, causing measurement errors","Saturation improves accuracy","It only affects PTs"],answer:1,explain:"Beyond a CT's design range, the magnetic core saturates and the output waveform distorts, degrading measurement accuracy — important for protection and metering accuracy alike."}
+]},
+
+// ===================== LEVEL 4 =====================
+{level:4, id:"l4-1", title:"Purpose of PTs & PT Ratios", tag:"PTs",
+content:`
+<p>A <b>Potential Transformer (PT)</b>, also called a Voltage Transformer (VT), does for VOLTAGE what a CT does for current: it scales a high system voltage DOWN to a small, standardized secondary voltage the meter can safely read — typically <b>120V</b> secondary.</p>
+<pre class="diagram">
+   Primary (line) voltage: 7,200V ──┐
+                                     [ PT ]── Secondary: 120V ──▶ [METER]
+
+   PT Ratio = Primary Voltage / Secondary Voltage
+   Example: 7,200 : 120 = 60:1  ← PT multiplier = 60
+</pre>
+<p>PTs are needed anytime system voltage is too high to bring directly into a meter safely — this becomes necessary above roughly 480V, and is standard practice on all higher-voltage primary metering (distribution voltages like 4kV, 12kV, 21kV, etc).</p>
+<div class="trick"><b>Memory trick:</b> If a CT is a "current translator," a PT is a "voltage translator" — same idea, different quantity. Both exist so the meter only ever has to deal with small, safe, standardized values (5A secondary for CTs, 120V secondary for PTs) no matter how big the actual service is.</div>
+<div class="why"><b>Why it matters:</b> Once you're metering primary-voltage services, you can't just wire line voltage directly into a meter — it would be lethal and destroy the equipment. PTs make high-voltage metering possible and safe.</div>`,
+quiz:[
+ {q:"What does a Potential Transformer (PT) do?",options:["Scales down current for metering","Scales down voltage to a safe, standardized level for metering","Increases voltage for transmission","Stores electrical energy"],answer:1,explain:"A PT steps a high system voltage down to a small standardized secondary voltage (commonly 120V) so the meter can safely measure it."},
+ {q:"What is the standard secondary voltage most PTs are designed to output?",options:["5V","24V","120V","480V"],answer:2,explain:"120V is the industry-standard PT secondary voltage, matching what metering equipment is built to read."},
+ {q:"A PT is rated 7,200:120. What is its ratio (multiplier)?",options:["6","60","7,200","120"],answer:1,explain:"Ratio = Primary ÷ Secondary = 7,200 ÷ 120 = 60."},
+ {q:"At approximately what voltage level does metering typically require a PT instead of direct connection?",options:["Above roughly 480V","Above 12V","Only above 50,000V","PTs are never required"],answer:0,explain:"Above roughly 480V, line voltage is generally too high and dangerous to bring directly into a meter — a PT is used to scale it down safely."},
+ {q:"What is the core similarity between a CT and a PT?",options:["Both measure current","Both scale a large real-world quantity down to a small, safe, standardized value for the meter (current for CT, voltage for PT)","They are the same device","Neither is used in three-phase metering"],answer:1,explain:"CTs and PTs both exist to translate a large, potentially dangerous real-world quantity into a small standardized signal the meter can safely and accurately read."}
+]},
+
+{level:4, id:"l4-2", title:"Meter Scaling with PTs & Combined Multipliers", tag:"PTs",
+content:`
+<p>Just like CT ratio scales current readings, PT ratio scales voltage AND, because power = V × I, it also factors into the overall energy multiplier.</p>
+<pre class="diagram">
+   Total Meter Multiplier = CT Ratio × PT Ratio
+
+   Example:  CT = 200:5 (multiplier 40)   PT = 14,400:120 (multiplier 120)
+             Total multiplier = 40 × 120 = 4,800
+
+   Register shows 10 kWh difference this period
+   Actual billed energy = 10 × 4,800 = 48,000 kWh
+</pre>
+<p>This is why primary-metered (CT+PT) commercial/industrial accounts can have enormous multipliers — a small register movement represents a huge amount of actual energy. A data-entry mistake on the multiplier here can misbill a customer by tens of thousands of dollars.</p>
+<div class="trick"><b>Memory trick:</b> "CT handles the Current, PT handles the Potential (voltage) — multiply them together and you've scaled the whole power equation (P=V×I) back to reality."</div>
+<div class="why"><b>Why it matters:</b> Always independently verify BOTH ratios against nameplate data during commissioning or troubleshooting — don't just trust what's programmed in the system. A single transposed digit in either ratio compounds into a massive billing error.</div>`,
+quiz:[
+ {q:"How do you calculate the total meter multiplier when both a CT and PT are used?",options:["Add the two ratios together","Multiply CT ratio × PT ratio","Use only the larger ratio","Divide CT ratio by PT ratio"],answer:1,explain:"Total multiplier = CT ratio × PT ratio, since both current and voltage were independently scaled down."},
+ {q:"CT multiplier = 20, PT multiplier = 100. What is the total meter multiplier?",options:["120","2,000","80","5"],answer:1,explain:"Total multiplier = 20 × 100 = 2,000."},
+ {q:"With a total multiplier of 2,000, the register shows a 15 kWh difference. What is actual billed energy?",options:["15 kWh","2,015 kWh","30,000 kWh","133 kWh"],answer:2,explain:"Actual kWh = register difference × total multiplier = 15 × 2,000 = 30,000 kWh."},
+ {q:"Why can a single wrong digit in a CT or PT ratio cause such large billing errors on primary-metered accounts?",options:["It can't, ratios are automatically corrected","Because the total multiplier can be in the thousands, so even a small register error is multiplied enormously","Multipliers are capped at 10","PTs don't affect energy calculations"],answer:1,explain:"When multipliers reach into the thousands, any register discrepancy — even a small one — gets scaled into a very large kWh error."},
+ {q:"What should a Meterman always independently verify during commissioning of a CT/PT-rated meter?",options:["Nothing, trust the system defaults","Both the CT ratio and PT ratio against actual nameplate data on the installed equipment","Only the meter's serial number","Only the customer's address"],answer:1,explain:"Independently confirming both ratios against physical nameplates catches data-entry or wiring mistakes before they cause billing errors."}
+]},
+
+{level:4, id:"l4-3", title:"PT Safety & Troubleshooting", tag:"PTs",
+content:`
+<p>PT safety is the mirror image of CT safety — remember it as the opposite rule:</p>
+<pre class="diagram">
+   CT (Current Transformer):  NEVER OPEN the secondary while energized (causes dangerous high voltage)
+   PT (Potential Transformer): NEVER SHORT the secondary while energized (causes dangerous high current)
+</pre>
+<div class="trick"><b>Memory trick:</b> "Open a CT, Short a PT — do either one and you'll hurt somebody." A PT behaves like a small transformer/voltage source — shorting its secondary is like shorting any transformer secondary: it drives current up dramatically, can blow fuses, damage the PT, and create arc-flash risk. A CT behaves like a current source — opening it is the dangerous move instead.</div>
+<p>PTs are protected by primary and/or secondary fuses. A blown PT fuse is a very common real-world fault:</p>
+<table>
+<tr><th>Symptom</th><th>Likely Cause</th></tr>
+<tr><td>One phase reads 0V, others normal</td><td>Blown PT fuse on that phase, or open PT winding</td></tr>
+<tr><td>Meter shows low registration on one phase's contribution</td><td>Failed/blown PT reducing voltage sensing on that leg</td></tr>
+<tr><td>All PT voltages read low/proportionally</td><td>Possible wrong PT ratio programmed vs. installed</td></tr>
+</table>
+<div class="why"><b>Why it matters:</b> A blown PT fuse doesn't stop the customer's power — their service keeps running normally — but it DOES stop the meter from correctly measuring one phase, causing under-billing that can go unnoticed for a long time. Regularly verify all three PT voltages are present and balanced when servicing three-phase primary metering.</div>`,
+quiz:[
+ {q:"What is the critical safety rule for PT secondaries, as opposed to CT secondaries?",options:["Never open a PT secondary while energized","Never short a PT secondary while energized","PTs have no special safety rules","Always ground a PT secondary"],answer:1,explain:"Shorting an energized PT secondary drives dangerously high current — the opposite danger from a CT, where opening the secondary is what's dangerous."},
+ {q:"What happens if you accidentally short an energized PT's secondary?",options:["Nothing significant","High current flows, which can blow fuses, damage the PT, and create arc-flash risk","Voltage spikes to dangerous levels","The meter automatically compensates"],answer:1,explain:"A shorted PT secondary behaves like any shorted transformer secondary — current climbs dramatically, risking damage and injury."},
+ {q:"A three-phase meter shows normal voltage on phases A and B but 0V on phase C. What's the most likely cause?",options:["Normal operation","A blown PT fuse or open PT winding on phase C","The customer turned off phase C","Wrong CT ratio"],answer:1,explain:"Losing voltage sensing on just one phase while the others read normal strongly points to a blown fuse or failed PT on that phase."},
+ {q:"Does a blown PT fuse typically interrupt the customer's actual electrical service?",options:["Yes, it always causes an outage","No — the customer's power usually keeps running normally; only the metering on that phase is affected","Yes, but only for industrial customers","It depends on the customer's power factor"],answer:1,explain:"PT fuses are in the metering/sensing circuit, not the main power path — a blown PT fuse silently affects billing accuracy without necessarily causing an outage."},
+ {q:"Why should a Meterman regularly verify all three PT voltages are present on primary metering?",options:["It's not necessary","A silently blown fuse on one phase causes ongoing under-billing that can go unnoticed for a long time","PT voltage checks are only done once at installation","It affects the customer's power factor directly"],answer:1,explain:"Because a blown PT fuse doesn't interrupt service, it can silently under-register billing for months unless someone actively checks all three phase voltages."}
+]},
+
+// ===================== LEVEL 5 =====================
+{level:5, id:"l5-1", title:"Self-Contained vs. Transformer-Rated Meters", tag:"Commercial",
+content:`
+<p>There are two fundamental metering architectures:</p>
+<pre class="diagram">
+  SELF-CONTAINED METER:
+  Line current flows DIRECTLY through the meter (no CTs).
+  Used up to ~320A (varies by utility/meter class).
+     Service ───────[ METER carries full line current ]─────── Load
+
+  TRANSFORMER-RATED (CT-rated) METER:
+  Line current is too large — CTs scale it down before it reaches the meter.
+     Service ──[CTs]── secondary (5A) ──[ METER ]──
+     (full line current NEVER passes through the meter itself)
+</pre>
+<p>Most residential and small commercial services are self-contained. Larger commercial buildings and industrial services (typically 400A+) need CT-rated metering because the current is too high to safely pass directly through a meter.</p>
+<div class="trick"><b>Memory trick:</b> Self-contained = "the meter does it all itself, no help needed." Transformer-rated = "the meter needs a translator (CT, and sometimes PT) because the numbers are too big to handle directly."</div>
+<div class="why"><b>Why it matters:</b> The physical size of the service and expected current draw determines which meter architecture you use. Selecting/installing the wrong type is a safety hazard (exceeding the meter's current rating) and a billing accuracy issue.</div>`,
+quiz:[
+ {q:"In a self-contained meter, how does line current reach the metering elements?",options:["Through a CT only","Directly — full line current passes through the meter itself","Through a PT only","It doesn't; self-contained meters don't measure current"],answer:1,explain:"Self-contained meters carry the full line current directly through internal current coils — no CTs involved."},
+ {q:"Roughly what current level marks the typical upper limit for self-contained metering?",options:["5A","50A","~320A (varies by utility/meter class)","10,000A"],answer:2,explain:"Around 320A is a common upper boundary (varies by utility standards) — beyond that, transformer-rated (CT) metering is required."},
+ {q:"Why can't very large commercial services use a self-contained meter?",options:["They can, there's no limit","The current would exceed what the meter's internal current coils can safely carry directly","Self-contained meters are more accurate at high current","Cost is the only reason"],answer:1,explain:"Meter internal current paths are only rated for modest current; larger services require CTs to scale current down safely."},
+ {q:"What is the key structural difference between self-contained and transformer-rated metering?",options:["There is no difference","Whether full line current passes directly through the meter, or is first scaled down by CTs (and possibly PTs)","Transformer-rated meters don't measure kWh","Self-contained meters are only used on three-phase"],answer:1,explain:"Self-contained = direct connection; transformer-rated = current (and sometimes voltage) is scaled down by external instrument transformers first."},
+ {q:"A new 800A commercial service is being installed. What metering architecture is required?",options:["Self-contained meter, no CTs needed","Transformer-rated (CT) metering — 800A exceeds self-contained limits","No meter is needed above 400A","A PT-only meter"],answer:1,explain:"800A is well beyond self-contained meter limits — CTs are required to scale the current down to a safe, measurable secondary value."}
+]},
+
+{level:5, id:"l5-2", title:"CT-Rated vs. CT/PT-Rated Meters", tag:"Commercial",
+content:`
+<p>Once you're beyond self-contained, there are two more tiers:</p>
+<table>
+<tr><th>Type</th><th>Uses CTs?</th><th>Uses PTs?</th><th>Typical service</th></tr>
+<tr><td>Self-contained</td><td>No</td><td>No</td><td>Residential, small commercial (≤ ~320A, secondary voltage)</td></tr>
+<tr><td>CT-rated</td><td>Yes</td><td>No</td><td>Larger commercial/industrial at secondary/utilization voltage (120-480V), current too high for self-contained</td></tr>
+<tr><td>CT/PT-rated</td><td>Yes</td><td>Yes</td><td>Primary voltage services (above ~480V) — both current AND voltage too high for direct metering</td></tr>
+</table>
+<div class="trick"><b>Memory trick:</b> Climb the ladder: Self-contained (handles it alone) → CT-rated (needs help with current) → CT/PT-rated (needs help with BOTH current and voltage). The bigger and higher-voltage the service, the more "translators" (instrument transformers) get added.</div>
+<div class="why"><b>Why it matters:</b> Identifying which category a service falls into tells you immediately what to expect at the meter — how many instrument transformers, what safety precautions (CT AND PT rules both apply on CT/PT-rated services), and what multiplier calculation to use.</div>`,
+quiz:[
+ {q:"What distinguishes a CT-rated meter from a CT/PT-rated meter?",options:["CT-rated meters don't use CTs","CT/PT-rated meters also use PTs to scale down a high primary voltage, in addition to CTs for current","There is no difference","CT/PT-rated meters don't measure energy"],answer:1,explain:"CT-rated meters only need current scaled down; CT/PT-rated meters need BOTH current and voltage scaled down because the service is at primary voltage."},
+ {q:"A service is fed directly at utilization voltage (480V) but with very high current (1200A). What meter type is appropriate?",options:["Self-contained","CT-rated (CTs for current, no PT needed since voltage is already low enough)","CT/PT-rated","No meter is possible"],answer:1,explain:"Since voltage (480V) is within safe direct-metering range, only current needs to be scaled down — CT-rated, no PT required."},
+ {q:"A service is fed at 12,000V primary distribution voltage. What meter type is required?",options:["Self-contained","CT-rated only","CT/PT-rated — both voltage and current must be scaled down","No metering needed at that voltage"],answer:2,explain:"At primary voltage (well above ~480V), both current AND voltage exceed safe direct-metering limits, requiring both CTs and PTs."},
+ {q:"On a CT/PT-rated meter, which safety rules apply?",options:["Only CT safety rules","Only PT safety rules","Both CT rules (never open secondary) AND PT rules (never short secondary) apply simultaneously","Neither, safety rules don't apply to CT/PT meters"],answer:2,explain:"A CT/PT-rated meter has both instrument transformer types present, so both safety rules must be followed at the same time."},
+ {q:"Why does service voltage level (not just current) determine whether PTs are needed?",options:["It doesn't matter","Above roughly 480V, bringing line voltage directly to a meter becomes unsafe and impractical, requiring a PT to scale it down","PTs are always required regardless of voltage","Only current matters for meter selection"],answer:1,explain:"High system voltage itself is dangerous and impractical to bring into a meter directly — that's specifically what triggers the need for a PT, independent of current."}
+]},
+
+{level:5, id:"l5-3", title:"Demand Metering", tag:"Commercial",
+content:`
+<p>Residential bills usually track only energy (kWh). Many commercial/industrial rate structures ALSO track <b>demand</b> — the highest average rate of power use (kW) over a short interval, typically 15 or 30 minutes — during the billing period.</p>
+<pre class="diagram">
+  kW
+   |                     ▄▄▄▄▄  ← PEAK DEMAND for the month (highest 15-min avg)
+   |          ▄▄▄▄▄     █████
+   |   ▄▄▄    █████     █████    ▄▄▄
+   |___███____█████_____█████____███_______▶ time (30 days)
+       Demand is billed on the SINGLE HIGHEST interval, not the average.
+</pre>
+<p>Why utilities care: a customer's peak demand determines how much generation, transformer, and wire capacity the utility must have ready for that customer at all times — even if they only hit that peak once a month. Two customers can use the identical total kWh in a month but have very different demand charges if one has a "spiky" load profile and the other is steady.</p>
+<div class="trick"><b>Memory trick:</b> Energy (kWh) is like your total grocery bill for the month. Demand (kW) is like the size of the biggest single cart you ever wheeled through the store — the store still had to have a big enough cart available for you, even if you only used it once.</div>
+<div class="why"><b>Why it matters:</b> Demand meters must accurately capture and hold the peak interval reading, not just accumulate a running total. Misconfigured demand intervals or a failure to reset demand registers properly after billing causes real financial impact to commercial customers.</div>`,
+quiz:[
+ {q:"What does 'demand' measure in commercial metering?",options:["Total energy used over the whole month","The highest average rate of power use (kW) over a short interval (e.g., 15 min) during the billing period","The customer's voltage level","The number of outages"],answer:1,explain:"Demand captures the peak average power draw over a short window, not the total energy consumed."},
+ {q:"Why do utilities bill commercial customers for peak demand in addition to energy?",options:["It's arbitrary","Peak demand determines how much generation/wire/transformer capacity must be available for that customer, even if used briefly","Demand charges replace energy charges","Only residential customers pay demand charges"],answer:1,explain:"Infrastructure must be sized to handle a customer's peak load at all times, so utilities recover that cost through demand charges."},
+ {q:"Two customers use the same total kWh in a month, but one has a 'spiky' load and the other is steady. What's most likely different about their bills?",options:["Nothing, bills would be identical","The spiky customer likely has a higher demand charge due to their peak interval","The steady customer pays more","Demand doesn't affect billing"],answer:1,explain:"Even with identical total energy, the customer with a higher peak interval draws more demand charge because it drives required system capacity."},
+ {q:"What time interval is commonly used for measuring demand?",options:["1 second","15 or 30 minutes","24 hours","1 month"],answer:1,explain:"15-minute or 30-minute intervals are the most common demand measurement windows in utility metering."},
+ {q:"What is a critical operational requirement for demand meters that differs from simple energy meters?",options:["None, they work identically","They must correctly capture/hold the peak interval value and be properly reset after each billing cycle","They never need to be reset","They only measure voltage"],answer:1,explain:"Demand registers must accurately capture the single highest interval and be reset each billing cycle — a misconfigured reset directly causes billing errors."}
+]},
+
+{level:5, id:"l5-4", title:"Commercial & Industrial Service Types", tag:"Commercial",
+content:`
+<p>As you move up from residential, you'll encounter a wider range of service configurations. Here's a practical field guide:</p>
+<table>
+<tr><th>Service type</th><th>Typical characteristics</th></tr>
+<tr><td>Small commercial</td><td>Single-phase or three-phase, self-contained meter, ≤320A, similar to resi but often 120/208V or 120/240V three-phase</td></tr>
+<tr><td>Large commercial</td><td>Three-phase 120/208V or 277/480V, CT-rated meter, may include demand metering</td></tr>
+<tr><td>Light industrial</td><td>Three-phase 480V, CT-rated, motor-heavy loads (watch power factor), demand metering standard</td></tr>
+<tr><td>Heavy industrial / primary metered</td><td>Fed directly at primary distribution voltage (4kV-35kV+), CT/PT-rated, complex demand and power factor billing</td></tr>
+</table>
+<div class="why"><b>Wiring identification tip:</b> Before you touch anything, always identify: (1) Voltage configuration (wye vs. delta, and the actual voltage), (2) Self-contained vs. CT-rated vs. CT/PT-rated, (3) Whether demand metering applies, (4) Meter form number (this tells you the exact terminal/wiring configuration expected — always match meter form to socket wiring). Never assume a service matches a "typical" configuration — verify every time.</div>`,
+quiz:[
+ {q:"What's a defining feature that separates 'light industrial' from typical large commercial services?",options:["Light industrial always uses residential-style meters","Light industrial tends to be motor-heavy, making power factor and demand metering especially important","Light industrial never uses three-phase","There is no meaningful difference"],answer:1,explain:"Motor-heavy industrial loads commonly have lower power factor and higher demand variability, making these considerations especially important there."},
+ {q:"What does a 'meter form number' tell a technician?",options:["The customer's billing rate","The exact terminal/wiring configuration the meter expects, which must match the meter socket wiring","The CT ratio automatically","The demand interval length"],answer:1,explain:"The form number defines internal terminal blade arrangement and wiring — mismatching a meter's form to its socket wiring causes incorrect or non-functional metering."},
+ {q:"Which service type is most likely to require CT/PT-rated metering?",options:["Small residential","Small commercial at 120/240V","Heavy industrial fed directly at primary distribution voltage","A single streetlight"],answer:2,explain:"Primary-voltage-fed heavy industrial services require both CTs (for high current) and PTs (for high voltage)."},
+ {q:"Why should a Meterman never assume a service matches a 'typical' configuration without verifying?",options:["Typical assumptions are always safe","Real-world services vary — wrong assumptions about voltage config, meter type, or wiring can cause safety hazards and billing errors","It doesn't matter, all services are identical","Verification is only needed for residential services"],answer:1,explain:"Every service should be independently verified (voltage type, meter architecture, wiring) since incorrect assumptions can be dangerous and costly."},
+ {q:"Which of the following should be identified BEFORE working on an unfamiliar commercial service?",options:["Only the customer's name","Voltage configuration, meter type (self-contained/CT/CT+PT), demand applicability, and meter form number","Just the meter serial number","None of these matter"],answer:1,explain:"All four of these determine safety precautions, correct wiring, and correct multiplier — skipping this check risks injury and billing errors."}
+]},
+
+// ===================== LEVEL 6 =====================
+{level:6, id:"l6-1", title:"Meter Multipliers — Step by Step", tag:"Calculations",
+content:`
+<p>Let's build the full calculation from the ground up, step by step.</p>
+<pre class="diagram">
+STEP 1: Find CT multiplier = CT primary ÷ CT secondary
+STEP 2: Find PT multiplier = PT primary ÷ PT secondary (if present; use 1 if self-contained/no PT)
+STEP 3: Total multiplier  = CT multiplier × PT multiplier
+STEP 4: Actual reading    = Register difference × Total multiplier
+</pre>
+<p><b>Worked example:</b> CT = 300:5. No PT (this is a CT-rated-only 480V service).</p>
+<pre class="diagram">
+  CT multiplier = 300 / 5 = 60
+  PT multiplier = 1 (no PT present)
+  Total multiplier = 60 × 1 = 60
+  Register reads: previous 84,210 → current 84,340 → difference = 130
+  Actual kWh billed = 130 × 60 = 7,800 kWh
+</pre>
+<div class="trick"><b>Memory trick:</b> Write it as a simple chain: CT ratio → PT ratio (or 1) → multiply together → multiply by register difference. Always show your work — a missed step is the #1 cause of billing calculation errors.</div>`,
+quiz:[
+ {q:"CT = 100:5, no PT. Register difference this month = 200. What is actual kWh?",options:["200 kWh","1,000 kWh","4,000 kWh","20,000 kWh"],answer:2,explain:"CT multiplier = 100/5 = 20. Actual kWh = 200 × 20 = 4,000 kWh."},
+ {q:"CT = 50:5. What is the CT multiplier?",options:["5","10","50","250"],answer:1,explain:"Multiplier = 50 ÷ 5 = 10."},
+ {q:"No PT is present on a service. What value should be used for the PT multiplier in the total multiplier calculation?",options:["0","1","100","It should be left out of the calculation entirely, use CT only as final answer"],answer:1,explain:"When no PT is present, use a PT multiplier of 1 so the total multiplier calculation (CT × PT) simply equals the CT multiplier."},
+ {q:"CT multiplier = 40, PT multiplier = 60. Register difference = 5 kWh. What is actual billed kWh?",options:["100 kWh","2,400 kWh","12,000 kWh","300 kWh"],answer:2,explain:"Total multiplier = 40×60=2,400. Actual kWh = 5 × 2,400 = 12,000 kWh."},
+ {q:"Why is it good practice to write out each step (CT mult, PT mult, total mult, final answer) rather than doing it in your head?",options:["It's not necessary, mental math is fine","Showing each step catches errors before they become costly billing mistakes","It takes too long and isn't worth it","Only new apprentices need to write it out"],answer:1,explain:"Multiplier math compounds errors — writing each step out is a simple habit that catches mistakes before they reach a customer's bill."}
+]},
+
+{level:6, id:"l6-2", title:"Energy (kWh) Calculations", tag:"Calculations",
+content:`
+<p>Energy billing is always: <b>(Current register reading − Previous register reading) × Multiplier = kWh billed.</b></p>
+<p>Watch for register <b>rollover</b>: older mechanical-style registers "roll over" to zero after reaching their max digits (e.g., a 5-digit register rolls from 99999 back to 00000).</p>
+<pre class="diagram">
+  Previous reading: 98,540
+  Current reading:  01,120   ← rolled over past 99,999
+  Difference = (99,999 − 98,540) + 01,120 + 1 = 2,580
+       (or simplified: 100,000 − 98,540 + 1,120 = 2,580)
+</pre>
+<div class="trick"><b>Memory trick:</b> "If current < previous, add 100,000 (or the register's max) before subtracting" — for a 5-digit register. Modern digital/AMI meters handle this internally, but you should still know how to catch and hand-verify it.</div>`,
+quiz:[
+ {q:"Basic formula for billed kWh (before considering rollover)?",options:["Current reading × Multiplier","(Current − Previous) × Multiplier","Current + Previous","Multiplier ÷ (Current − Previous)"],answer:1,explain:"Billed kWh = (Current reading − Previous reading) × Multiplier."},
+ {q:"A 5-digit mechanical register reads Previous: 97,800, Current: 00,300 (rolled over). What is the true difference (before multiplier)?",options:["300","2,500","97,500","100,300"],answer:1,explain:"(100,000 − 97,800) + 300 = 2,200+300 = 2,500."},
+ {q:"Previous reading = 45,200. Current reading = 45,950. Multiplier = 20. What is billed kWh?",options:["750 kWh","15,000 kWh","920,000 kWh","37.5 kWh"],answer:1,explain:"Difference = 45,950−45,200=750. Billed kWh = 750×20=15,000 kWh."},
+ {q:"What does 'rollover' refer to on a mechanical register?",options:["The meter breaking down","The register resetting to zero after reaching its maximum digit capacity","A software update","A billing dispute"],answer:1,explain:"Rollover is when a register's digits max out (e.g. 99,999) and wrap back to 00,000 as usage continues."},
+ {q:"Why is it important for a Meterman to understand rollover even though modern AMI meters handle it automatically?",options:["It's not important anymore","To catch and hand-verify unusual readings, and to understand older equipment still in the field","Rollover no longer happens on any equipment","Only billing software needs to know this"],answer:1,explain:"Older/mechanical registers still exist in the field, and understanding rollover lets you sanity-check readings and catch anomalies."}
+]},
+
+{level:6, id:"l6-3", title:"Demand Calculations", tag:"Calculations",
+content:`
+<p>Demand is typically shown on the meter as a separate register (often labeled kW or 'demand') that captures the peak 15/30-min interval average, then must be scaled by the multiplier just like energy.</p>
+<pre class="diagram">
+  Demand register indicates: 8.4  (this is the meter's raw/indicated peak)
+  Total multiplier: 60
+  Actual peak demand = 8.4 × 60 = 504 kW
+</pre>
+<p>Some rate structures also apply a "ratchet" — billing demand for the month is the higher of (a) this month's actual peak, or (b) some percentage (e.g. 80%) of the highest peak from the past 11 months, to prevent big swings in monthly demand charges.</p>
+<div class="trick"><b>Memory trick:</b> Demand calculations use the SAME multiplier logic as energy — just applied to the peak kW value instead of the kWh register difference.</div>`,
+quiz:[
+ {q:"A demand register indicates 6.2 with a total multiplier of 40. What is the actual peak demand?",options:["6.2 kW","248 kW","46.2 kW","24.8 kW"],answer:1,explain:"Actual demand = indicated value × multiplier = 6.2 × 40 = 248 kW."},
+ {q:"What does a demand register capture, unlike an energy register?",options:["Total accumulated energy","The peak average power (kW) over the highest single interval in the billing period","The customer's voltage","The number of power outages"],answer:1,explain:"Demand registers hold the single highest interval average, not a running total like energy registers."},
+ {q:"What is a 'ratchet' clause in demand billing?",options:["A type of meter hardware","A billing rule where demand charges are based on the higher of this month's peak or a percentage of the past several months' peak","A CT safety device","A type of register rollover"],answer:1,explain:"Ratchet clauses smooth out demand billing by preventing a customer's bill from dropping too far below a recent historical peak."},
+ {q:"Does the same multiplier (CT × PT) used for energy also apply to demand calculations?",options:["No, demand uses a completely separate multiplier system","Yes, the same total multiplier scales both the energy register difference and the demand register indication","Only the CT multiplier applies to demand","Only the PT multiplier applies to demand"],answer:1,explain:"Both energy and demand values from the meter are raw/indicated values that get scaled by the same total multiplier to reach actual values."},
+ {q:"Why might a utility use a demand ratchet clause?",options:["To confuse customers","To prevent large month-to-month swings in demand charges and recover fixed capacity costs more evenly","It has no real purpose","To lower all customer bills"],answer:1,explain:"Since the utility must maintain capacity for a customer's peak demand year-round, a ratchet helps recover those costs consistently rather than letting demand charges swing wildly."}
+]},
+
+{level:6, id:"l6-4", title:"CT/PT Ratio Calculations & Billing Impact", tag:"Calculations",
+content:`
+<p>Let's put it all together with a full realistic scenario:</p>
+<pre class="diagram">
+SCENARIO: Primary-metered industrial account
+  CT: 400:5  →  multiplier = 80
+  PT: 12,000:120  →  multiplier = 100
+  Total multiplier = 80 × 100 = 8,000
+
+  Energy register difference this month: 12.4
+  Demand register indicated peak: 3.1
+
+  Actual energy billed  = 12.4 × 8,000 = 99,200 kWh
+  Actual peak demand    = 3.1 × 8,000 = 24,800 kW
+</pre>
+<p><b>Billing impact of errors:</b> If the CT ratio had been mistakenly entered as 300:5 (multiplier 60) instead of 400:5 (multiplier 80), total multiplier would be 6,000 instead of 8,000 — a 25% under-billing, potentially tens of thousands of dollars per month on a large account, continuing until caught in an audit.</p>
+<div class="why"><b>Why it matters:</b> This is exactly why utilities require independent verification (often by two people, or cross-checked against nameplate photos) before commissioning any CT/PT-rated meter. Get the ratio right once, verify it, and the account bills correctly for years.</div>`,
+quiz:[
+ {q:"CT = 400:5, PT = 12,000:120. What is the total multiplier?",options:["80","100","8,000","6,000"],answer:2,explain:"CT multiplier=80, PT multiplier=100. Total = 80×100=8,000."},
+ {q:"Using a total multiplier of 8,000, an energy register difference of 12.4 yields what actual kWh?",options:["992 kWh","9,920 kWh","99,200 kWh","124,000 kWh"],answer:2,explain:"12.4 × 8,000 = 99,200 kWh."},
+ {q:"If the CT ratio were mistakenly entered as 300:5 instead of the correct 400:5, what happens to billing accuracy?",options:["No change","The account would be under-billed since the multiplier would be too low","The account would be over-billed","Billing is unaffected by CT ratio"],answer:1,explain:"300:5 gives a multiplier of 60 vs the correct 80 — a lower multiplier under-calculates actual usage, under-billing the customer."},
+ {q:"Why do utilities often require independent (two-person or documented) verification when commissioning CT/PT-rated meters?",options:["It's just extra paperwork with no real benefit","Because ratio errors on high-multiplier accounts can cause very large, hard-to-detect billing errors","Only required for residential meters","Because it's required for warranty purposes only"],answer:1,explain:"With multipliers in the thousands, an unverified error can silently cost tens of thousands of dollars before being caught — independent verification catches mistakes early."},
+ {q:"On the scenario in this lesson, what is the actual peak demand if the demand register indicates 3.1?",options:["3.1 kW","310 kW","2,480 kW","24,800 kW"],answer:3,explain:"3.1 × 8,000 (total multiplier) = 24,800 kW."}
+]},
+];
+
+/* ---------------- TROUBLESHOOTING SCENARIOS (LEVEL 7) ---------------- */
+const SCENARIOS = [
+ {id:"s1", title:"Scenario 1: Backwards CT Polarity", tag:"Troubleshooting",
+  setup:"A newly installed 400:5 CT-rated three-phase meter on a commercial account is showing very low or intermittently negative energy readings on phase A, while phases B and C look normal. The customer insists their load hasn't changed.",
+  question:"What is the MOST likely cause, and what's your first diagnostic step?",
+  options:[
+   "Wrong CT ratio on phase A — reprogram the multiplier",
+   "Reversed CT polarity on phase A (H1/H2 swapped) — perform a polarity test before touching anything else",
+   "Blown PT fuse — check voltage on phase A",
+   "Normal operation — no action needed"
+  ], answer:1,
+  explain:"Low or negative readings on a single phase, with the other two phases normal, is the classic signature of reversed CT polarity — the meter is calculating power flow direction incorrectly on that leg. A polarity test (H1/X1 relationship) confirms it before you touch wiring."},
+
+ {id:"s2", title:"Scenario 2: Wrong CT Ratio Programmed", tag:"Troubleshooting",
+  setup:"A large commercial account has had stable usage patterns for 3 years. During a routine audit, you discover the installed CT is actually 400:5, but the billing system has 300:5 programmed as the multiplier basis.",
+  question:"What has been happening to this customer's bills, and by roughly what factor?",
+  options:[
+   "No impact — CT ratio doesn't affect billing as long as the CT works",
+   "The customer has been under-billed; actual usage was 400/300 ≈ 1.33× higher than what was billed",
+   "The customer has been over-billed by 33%",
+   "This only affects power factor, not kWh"
+  ], answer:1,
+  explain:"The programmed multiplier (based on 300:5=60) is lower than the correct one (based on 400:5=80). Since actual kWh = register difference × multiplier, using too LOW a multiplier under-bills the customer — actual usage was roughly 80/60 ≈ 1.33× higher than billed."},
+
+ {id:"s3", title:"Scenario 3: Failed/Blown PT", tag:"Troubleshooting",
+  setup:"On a primary-metered service, you check voltages at the meter's test switch and find: Phase A = 120V, Phase B = 120V, Phase C = 0V. The customer's equipment on all three phases is running normally with no complaints.",
+  question:"What's the most likely cause, and why doesn't the customer notice any service problem?",
+  options:[
+   "A blown PT fuse or open PT winding on phase C — the customer's actual power delivery is unaffected because PTs are only in the sensing/metering circuit, not the main power path",
+   "The customer's phase C equipment is off",
+   "Normal operation for a wye system",
+   "The CT on phase C failed"
+  ], answer:0,
+  explain:"0V on one phase while the others read normal (and the customer notices nothing) points squarely at a blown PT fuse or failed PT winding on that phase — PTs only feed the metering/sensing circuit, so their failure doesn't interrupt the customer's actual power."},
+
+ {id:"s4", title:"Scenario 4: Low Meter Registration", tag:"Troubleshooting",
+  setup:"A commercial customer's monthly kWh usage has trended steadily for 2 years, then dropped 45% last month with no explanation from the customer (same operating hours, same equipment).",
+  question:"Rank your first three diagnostic checks, in priority order.",
+  options:[
+   "Check power factor only, then close the ticket",
+   "1) Verify all CT/PT ratios match nameplate & programmed values, 2) Check for reversed CT polarity or open/shorted CT, 3) Verify all three phase currents and voltages are present and balanced",
+   "Immediately accuse the customer of tampering with no investigation",
+   "Assume it's a billing software bug and ignore the meter entirely"
+  ], answer:1,
+  explain:"A sudden unexplained drop in registration should trigger a structured check: confirm ratios/programming match hardware, check CT polarity and continuity (open/shorted), and verify all three phases show expected current/voltage. This rules out the most common causes (multiplier error, polarity, missing phase) before considering tampering."},
+
+ {id:"s5", title:"Scenario 5: High Meter Registration", tag:"Troubleshooting",
+  setup:"A small commercial customer calls saying their bill has TRIPLED with no change in operations. On-site, you find a self-contained meter with no CTs, but the billing system shows a multiplier of 3 programmed (leftover from a previous CT-rated meter at that location years ago).",
+  question:"What's the fix, and what should this teach you about meter changeouts?",
+  options:[
+   "Nothing needs fixing, self-contained meters can have multipliers",
+   "Correct the multiplier to 1 (self-contained meters read actual usage directly, no CT/PT scaling) — and always verify/reset the multiplier during any meter type changeover",
+   "Increase the multiplier further to match the new bill",
+   "Replace the meter, the multiplier is a hardware issue"
+  ], answer:1,
+  explain:"A self-contained meter has NO CTs, so its correct multiplier is 1 (register reading = actual usage directly). A leftover multiplier of 3 from a prior CT-rated setup at that address would triple every bill. This is a strong reminder: always verify and reset the multiplier whenever a meter or metering architecture changes at a location."},
+
+ {id:"s6", title:"Scenario 6: Missing Phase (Single-Phasing)", tag:"Troubleshooting",
+  setup:"A three-phase motor at an industrial account is running hot and making an unusual humming/growling noise. You check line currents at the meter: Phase A = 45A, Phase B = 44A, Phase C = 0A.",
+  question:"What's happening, and why is this dangerous for the customer's equipment?",
+  options:[
+   "Normal balanced operation",
+   "Phase C has an open conductor ('single-phasing') — the motor is trying to run on only two phases, drawing excess current on A and B and overheating; this can quickly destroy the motor windings",
+   "The meter is broken and needs replacement immediately",
+   "This is expected during startup only"
+  ], answer:1,
+  explain:"Zero current on one phase while the other two are elevated is the signature of 'single-phasing' — an open phase conductor, blown fuse, or failed contactor pole upstream. Three-phase motors can partially continue running on two phases but draw excess current trying to compensate, quickly overheating and risking winding damage. This is both a customer equipment emergency and a metering/wiring issue to trace."},
+
+ {id:"s7", title:"Scenario 7: Reversed Wiring / Reverse Power Flow", tag:"Troubleshooting",
+  setup:"A newly installed meter on a standard (non-generation) commercial account is displaying a reverse power flow indicator, and kWh isn't accumulating even though the customer's equipment is clearly drawing power.",
+  question:"With no customer-owned generation or solar on site, what should you suspect first?",
+  options:[
+   "The customer has installed unauthorized solar generation",
+   "A wiring error — most likely a CT installed backwards (polarity reversed) or phase rotation/connections swapped during installation",
+   "Normal operation for this meter type",
+   "The utility's substation is feeding power backwards"
+  ], answer:1,
+  explain:"With no generation source on site, a reverse power indication on a brand-new install points to an installation wiring error — most commonly a CT installed with reversed polarity, or phase conductors/CT leads crossed during the meter/CT cabinet wiring. Verify CT polarity and phase connections methodically rather than assuming generation."},
+];
+
+/* ---------------- FLASHCARDS ---------------- */
+const FLASHCARDS = [
+ {front:"CT Ratio formula",back:"CT Ratio = Primary current rating ÷ Secondary current rating. Example: 400:5 → multiplier = 80"},
+ {front:"PT Ratio formula",back:"PT Ratio = Primary voltage rating ÷ Secondary voltage rating. Example: 7,200:120 → multiplier = 60"},
+ {front:"Standard CT secondary current",back:"5 Amps at full rated primary load"},
+ {front:"Standard PT secondary voltage",back:"120 Volts"},
+ {front:"Total meter multiplier (CT+PT)",back:"Total multiplier = CT multiplier × PT multiplier"},
+ {front:"Actual kWh billed formula",back:"Actual kWh = (Current reading − Previous reading) × Total multiplier"},
+ {front:"CT Safety Rule",back:"NEVER open the secondary of an energized CT — it generates dangerously high voltage. Always short it first before disconnecting."},
+ {front:"PT Safety Rule",back:"NEVER short the secondary of an energized PT — it drives dangerously high current and can damage the PT / cause arc flash."},
+ {front:"Memory trick: CT vs PT danger",back:"'Open a CT, Short a PT' — either one is dangerous. CT=current source (open=bad). PT=voltage source (short=bad)."},
+ {front:"Wye system: line-to-line vs line-to-neutral",back:"Line-to-Line = Line-to-Neutral × √3 (1.732). Example: 120V × 1.732 ≈ 208V"},
+ {front:"Delta system: line-to-line vs phase voltage",back:"Line-to-Line voltage = Phase (winding) voltage — they are equal in a standard delta, no √3 needed"},
+ {front:"High leg / wild leg voltage",back:"On a 4-wire delta with center-tap neutral, the high leg reads ~208V to neutral (not 120V) — marked with ORANGE per NEC. Never connect 120V loads to it."},
+ {front:"Balanced load definition",back:"Equal current draw on all three phases (A=B=C) — neutral current is near zero"},
+ {front:"Unbalanced load result",back:"Unequal phase currents cause current to flow on the neutral conductor, proportional to the imbalance"},
+ {front:"Self-contained meter",back:"Full line current passes directly through the meter — no CTs. Used up to roughly 320A."},
+ {front:"CT-rated meter",back:"Uses CTs to scale down high current; used when current exceeds self-contained limits but voltage is still safe to meter directly (≤ ~480V)"},
+ {front:"CT/PT-rated meter",back:"Uses both CTs and PTs; required when service is fed at primary voltage (above ~480V) — both current and voltage must be scaled down"},
+ {front:"Demand definition",back:"The highest average rate of power use (kW) over a short interval (commonly 15 or 30 min) during the billing period"},
+ {front:"Why utilities bill demand",back:"Peak demand determines how much generation/wire/transformer capacity must be reserved for that customer — even if hit only briefly"},
+ {front:"Demand ratchet clause",back:"Bills demand as the higher of this month's peak or a % (e.g. 80%) of the highest peak in recent months — smooths billing swings"},
+ {front:"Power Factor formula",back:"PF = Real Power (kW) ÷ Apparent Power (kVA)"},
+ {front:"Power factor of 1.0 means",back:"Voltage and current are perfectly in phase — all delivered current does real (useful) work"},
+ {front:"What causes low power factor",back:"Inductive/reactive loads — motors, transformers, fluorescent ballasts — cause current to lag voltage"},
+ {front:"Ohm's Law",back:"V = I × R  (Voltage = Current × Resistance)"},
+ {front:"Watts to kilowatts",back:"1,000 Watts = 1 kilowatt (kW)"},
+ {front:"kW vs kWh",back:"kW = instantaneous power (a snapshot). kWh = energy = power sustained over time (kW × hours)"},
+ {front:"Three-phase voltage spacing",back:"The three voltage waveforms are spaced 120° apart"},
+ {front:"Why three-phase for motors",back:"Delivers smooth, constant power (no zero-crossing dead spots) so motors run efficiently without stalling or vibrating"},
+ {front:"Wye system shape",back:"Three windings connect to one common center point (neutral) — shaped like the letter Y"},
+ {front:"Delta system shape",back:"Three windings connect end-to-end forming a triangle (Δ) — no natural neutral point"},
+ {front:"CT polarity markings",back:"H1/H2 = primary terminals. X1/X2 = secondary terminals. H1 should face the power source."},
+ {front:"Effect of reversed CT polarity",back:"Meter registers low, zero, or reversed energy readings on that phase"},
+ {front:"CT ratio test purpose",back:"Confirms the actual installed CT ratio matches its nameplate and the programmed billing multiplier"},
+ {front:"Burden test (CT) purpose",back:"Confirms the secondary circuit's total impedance is within the CT's rated burden capacity for accurate measurement"},
+ {front:"Megohmmeter (Megger) use",back:"Tests insulation resistance to detect winding insulation breakdown in CTs/PTs"},
+ {front:"120/208V wye — common use",back:"Standard commercial building service: 120V for lighting/outlets, 208V three-phase for equipment"},
+ {front:"277/480V wye — common use",back:"Larger commercial/industrial: 277V commonly for lighting ballasts, 480V for motors/larger equipment"},
+ {front:"Symptom: one phase 0V, others normal",back:"Most likely a blown PT fuse or open PT winding on that phase — service usually continues normally"},
+ {front:"Symptom: one phase 0A, others elevated",back:"'Single-phasing' — an open/missing phase conductor; motors overheat trying to run on 2 phases"},
+ {front:"Symptom: sudden 40-60% registration drop",back:"Investigate CT ratio/polarity, open/shorted CT, and missing phase before assuming tampering"},
+ {front:"Meter form number",back:"Defines the exact terminal/wiring configuration a meter expects — must match the meter socket wiring exactly"},
+ {front:"Apparent power unit",back:"kVA (kilovolt-amps) = V × I, the 'whole' power including reactive component"},
+ {front:"Real power unit",back:"kW = the power that actually does useful work"},
+];
+
+/* ---------------- 100-QUESTION FINAL EXAM ---------------- */
+const EXAM = [
+{q:"What is the formula for Ohm's Law?",options:["P=VI","V=IR","R=PI","I=PV"],a:1,ex:"V=IR is Ohm's Law: Voltage = Current × Resistance."},
+{q:"1 kilowatt equals how many watts?",options:["100","1,000","10,000","1"],a:1,ex:"kilo = 1,000."},
+{q:"What does kWh measure?",options:["Instantaneous power","Energy over time","Voltage","Resistance"],a:1,ex:"kWh is energy: power sustained over a period of time."},
+{q:"A load draws 240V and 10A. What is the power?",options:["24W","2,400W","240W","10W"],a:1,ex:"P=V×I=240×10=2,400W."},
+{q:"What does power factor measure?",options:["Voltage stability","How well current and voltage are in phase (real vs apparent power ratio)","Wire gauge","CT accuracy"],a:1,ex:"PF = real power ÷ apparent power, reflecting phase alignment of V and I."},
+{q:"Inductive loads like motors cause current to do what relative to voltage?",options:["Lead","Lag","Match exactly","Reverse"],a:1,ex:"Inductive loads cause current to lag behind voltage, lowering power factor."},
+{q:"How many degrees apart are three-phase voltage waveforms?",options:["90°","120°","180°","360°"],a:1,ex:"360°/3 phases = 120° apart."},
+{q:"Why do industrial motors prefer three-phase power?",options:["Cheaper wiring only","Smooth constant power delivery avoids stalling/vibration","It requires no transformer","Higher voltage only"],a:1,ex:"Overlapping phases deliver constant torque without zero-power dead spots."},
+{q:"In a wye system, line-to-line voltage equals line-to-neutral voltage times what factor?",options:["2","√3 (1.732)","3","0.5"],a:1,ex:"Line-to-line = line-to-neutral × √3 in a wye system."},
+{q:"120V line-to-neutral on a wye system gives what approximate line-to-line voltage?",options:["120V","208V","240V","480V"],a:1,ex:"120 × 1.732 ≈ 208V."},
+{q:"In a standard delta system, line-to-line voltage compares to phase voltage how?",options:["Line-to-line = phase × √3","Line-to-line = phase voltage (equal)","Line-to-line = phase ÷ 2","No relationship exists"],a:1,ex:"In delta, windings ARE the line-to-line connections, so they're equal."},
+{q:"What is the 'high leg' of a 4-wire delta system?",options:["A normal 120V leg","The leg with ~208V to neutral, not part of the center-tap","A ground wire","An unused conductor"],a:1,ex:"The high leg is the non-center-tapped phase, reading ~208V to neutral."},
+{q:"By NEC convention, how is the high leg marked?",options:["Green","Orange","Black","White"],a:1,ex:"Orange marking is the NEC-standard identification for the high leg."},
+{q:"What happens if 120V equipment is connected to the high leg?",options:["Works normally","Overvoltage damage (sees ~208V instead of 120V)","Undervoltage","No effect"],a:1,ex:"The high leg carries ~208V to neutral, damaging 120V-rated equipment."},
+{q:"A balanced three-phase load has what characteristic?",options:["Unequal phase currents","Equal current on all three phases","Zero current everywhere","High neutral current"],a:1,ex:"Balanced = equal current (A=B=C), producing near-zero neutral current."},
+{q:"What does an unbalanced load cause on the neutral conductor?",options:["Zero current always","Current proportional to the imbalance between phases","Voltage increase only","No effect"],a:1,ex:"Unequal phase currents don't cancel fully, so the difference flows on the neutral."},
+{q:"What is the main purpose of a Current Transformer (CT)?",options:["Increase voltage","Scale down high current to a safe, standardized secondary value","Convert AC to DC","Store energy"],a:1,ex:"CTs proportionally reduce large primary current to a small standardized secondary current."},
+{q:"Standard CT secondary current at full load is typically:",options:["1A","5A","20A","100A"],a:1,ex:"5A is the metering industry standard CT secondary rating."},
+{q:"CT ratio 400:5 has what multiplier?",options:["5","80","400","2,000"],a:1,ex:"400÷5=80."},
+{q:"CT ratio 600:5 has what multiplier?",options:["12","120","600","3,000"],a:1,ex:"600÷5=120."},
+{q:"CT ratio 100:5 has what multiplier?",options:["5","20","100","500"],a:1,ex:"100÷5=20."},
+{q:"A CT-rated meter register shows a 250 kWh difference, multiplier = 40. Actual kWh billed?",options:["250 kWh","290 kWh","10,000 kWh","6.25 kWh"],a:2,ex:"250×40=10,000 kWh."},
+{q:"What do H1/H2 markings on a CT indicate?",options:["Secondary terminals","Primary terminals","Voltage rating","Manufacturer code"],a:1,ex:"H1/H2 mark the primary (line side) terminals."},
+{q:"What do X1/X2 markings on a CT indicate?",options:["Primary terminals","Secondary terminals","Ground terminals","Neutral terminals"],a:1,ex:"X1/X2 mark the secondary (meter side) terminals."},
+{q:"What happens with reversed CT polarity?",options:["No effect on readings","Meter may register low, zero, or reversed energy","CT ratio changes","Voltage increases"],a:1,ex:"Reversed polarity flips the phase relationship used to calculate power direction."},
+{q:"What is the #1 CT safety rule?",options:["Never short the CT secondary","Never open the secondary of an energized CT","Always disconnect CTs before any test","CTs require no special precautions"],a:1,ex:"Opening an energized CT's secondary generates dangerously high voltage."},
+{q:"Why does an open CT secondary generate high voltage?",options:["It doesn't","The CT tries to maintain magnetic flux with nowhere for current to go, spiking voltage","CTs are voltage sources","Only happens with PTs"],a:1,ex:"A CT behaves as a current source; interrupting its path forces voltage to spike."},
+{q:"Before disconnecting a meter on an energized CT-rated service, what must be done?",options:["Nothing special","Short the CT secondary first using the test switch/shorting mechanism","Open the CT secondary","Ground the primary"],a:1,ex:"Shorting the CT secondary provides a safe current path before disconnecting the meter."},
+{q:"What does a CT ratio test confirm?",options:["Voltage rating","That the installed CT ratio matches nameplate/programmed values","Wire color coding","Customer power factor"],a:1,ex:"Ratio testing verifies actual CT transformation matches labeling and billing programming."},
+{q:"What tool checks insulation breakdown in CT/PT windings?",options:["Clamp-on ammeter","Megohmmeter (Megger)","Standard multimeter continuity","Voltmeter alone"],a:1,ex:"A megohmmeter applies high test voltage to detect insulation resistance issues."},
+{q:"A commercial bill suddenly drops 60% with no operational change. First suspicion?",options:["Normal seasonal variation","Possible CT fault (open/shorted/bypassed) or missing phase","Rate change","Customer conservation"],a:1,ex:"Unexplained sudden registration drops point strongly to a metering fault or tampering."},
+{q:"What does a CT burden test verify?",options:["Physical weight","Secondary circuit impedance is within the CT's rated capacity","Voltage rating","Customer's total usage"],a:1,ex:"Burden testing ensures the secondary loop impedance doesn't exceed CT design limits, preserving accuracy."},
+{q:"What is CT saturation?",options:["A CT running perfectly within range","The magnetic core reaching its limit at high current, causing measurement distortion","A type of insulation failure","Normal CT behavior at low current"],a:1,ex:"Beyond design range, the CT core saturates and can no longer accurately transform current."},
+{q:"What is the main purpose of a Potential Transformer (PT)?",options:["Scale down current","Scale down high voltage to a safe, standardized secondary value","Increase voltage for transmission","Store energy"],a:1,ex:"PTs step high system voltage down to a small standardized value for metering."},
+{q:"Standard PT secondary voltage is typically:",options:["5V","24V","120V","480V"],a:2,ex:"120V is the metering industry standard PT secondary voltage."},
+{q:"PT ratio 7,200:120 has what multiplier?",options:["6","60","120","7,200"],a:1,ex:"7,200÷120=60."},
+{q:"PT ratio 14,400:120 has what multiplier?",options:["12","120","1,200","14,400"],a:1,ex:"14,400÷120=120."},
+{q:"At approximately what voltage does metering typically require a PT?",options:["Above ~480V","Above 12V","Above 100,000V","PTs are never required"],a:0,ex:"Above roughly 480V, direct metering becomes unsafe/impractical, requiring a PT."},
+{q:"What is the total meter multiplier formula when both CT and PT are used?",options:["CT + PT","CT × PT","CT − PT","CT ÷ PT"],a:1,ex:"Total multiplier = CT multiplier × PT multiplier."},
+{q:"CT multiplier=20, PT multiplier=100. Total multiplier?",options:["120","2,000","80","5"],a:1,ex:"20×100=2,000."},
+{q:"With total multiplier 2,000, register difference=15 kWh. Actual kWh?",options:["15 kWh","2,015 kWh","30,000 kWh","133 kWh"],a:2,ex:"15×2,000=30,000 kWh."},
+{q:"What is the critical PT safety rule?",options:["Never open the secondary while energized","Never short the secondary while energized","PTs need no special precautions","Always ground the secondary"],a:1,ex:"Shorting an energized PT secondary drives dangerously high current — opposite of the CT rule."},
+{q:"What happens if a PT secondary is shorted while energized?",options:["Nothing significant","High current flows, risking damage, blown fuses, and arc flash","Voltage spikes dangerously","Meter compensates automatically"],a:1,ex:"A shorted PT secondary behaves like any shorted transformer secondary — current spikes."},
+{q:"Meter shows 0V on phase C, normal on A/B, customer notices nothing. Likely cause?",options:["Blown PT fuse/failed PT winding on phase C","CT ratio error","Normal operation","Overvoltage on phase C"],a:0,ex:"PT failures affect only the sensing circuit, not the customer's actual power delivery."},
+{q:"Does a blown PT fuse typically interrupt customer service?",options:["Yes, always causes outage","No, service continues; only metering accuracy is affected","Only for industrial customers","Depends on power factor"],a:1,ex:"PT fuses are in the metering circuit only, not the main power path."},
+{q:"What defines a self-contained meter?",options:["Uses CTs and PTs","Full line current passes directly through the meter, no CTs","Only measures voltage","Requires primary metering"],a:1,ex:"Self-contained meters carry full line current directly through internal coils."},
+{q:"Typical upper current limit for self-contained metering is approximately:",options:["5A","50A","~320A","10,000A"],a:2,ex:"Around 320A is a common upper boundary (varies by utility standard)."},
+{q:"What distinguishes a CT-rated meter from CT/PT-rated?",options:["No difference","CT/PT-rated also scales down voltage via PTs for primary-voltage services","CT-rated meters don't use CTs","CT/PT-rated meters don't measure kWh"],a:1,ex:"CT/PT-rated adds voltage scaling (PTs) for services fed at primary voltage."},
+{q:"A 1200A service at 480V (utilization voltage) needs what meter type?",options:["Self-contained","CT-rated (no PT needed)","CT/PT-rated","No meter possible"],a:1,ex:"480V is within safe direct-metering range; only current needs scaling via CTs."},
+{q:"A 12,000V primary distribution service needs what meter type?",options:["Self-contained","CT-rated only","CT/PT-rated","No metering needed"],a:2,ex:"Primary voltage requires both CTs and PTs to scale current and voltage."},
+{q:"What does 'demand' measure in commercial metering?",options:["Total monthly energy","Peak average power (kW) over a short interval during the billing period","Voltage level","Number of outages"],a:1,ex:"Demand captures the highest short-interval average power draw, not total energy."},
+{q:"Why do utilities bill for peak demand?",options:["Arbitrary policy","Peak demand determines required system capacity reserved for that customer","Demand replaces energy billing entirely","Only affects residential"],a:1,ex:"Infrastructure must be sized for a customer's peak load even if briefly reached."},
+{q:"Common demand measurement interval?",options:["1 second","15 or 30 minutes","24 hours","1 month"],a:1,ex:"15 or 30-minute intervals are standard for demand metering."},
+{q:"A demand register indicates 8.4, multiplier=60. Actual peak demand?",options:["8.4 kW","504 kW","60 kW","140 kW"],a:1,ex:"8.4×60=504 kW."},
+{q:"What is a demand 'ratchet' clause?",options:["A CT safety device","Bills demand as the higher of this month's peak or a % of recent months' peak","A register rollover mechanism","A type of meter form"],a:1,ex:"Ratchet clauses smooth demand billing swings using recent historical peaks."},
+{q:"What characterizes light industrial services?",options:["Never three-phase","Motor-heavy loads with power factor and demand considerations important","Always residential-style meters","No demand metering ever used"],a:1,ex:"Motor-heavy loads commonly affect power factor and demand variability."},
+{q:"What does a meter form number define?",options:["Billing rate","Exact terminal/wiring configuration the meter expects","CT ratio automatically","Demand interval"],a:1,ex:"Form number defines terminal blade arrangement, which must match the socket wiring."},
+{q:"CT=100:5, no PT, register difference=200 kWh. Actual kWh?",options:["200 kWh","1,000 kWh","4,000 kWh","20,000 kWh"],a:2,ex:"CT multiplier=20. 200×20=4,000 kWh."},
+{q:"What multiplier value should be used when no PT is present?",options:["0","1","100","Skip PT entirely from formula structure"],a:1,ex:"Use PT multiplier=1 so total multiplier=CT multiplier alone."},
+{q:"CT mult=40, PT mult=60, register diff=5 kWh. Actual kWh?",options:["100 kWh","2,400 kWh","12,000 kWh","300 kWh"],a:2,ex:"Total mult=2,400. 5×2,400=12,000 kWh."},
+{q:"What is the basic energy billing formula (ignoring rollover)?",options:["Current reading × multiplier","(Current−Previous)×multiplier","Current+Previous","Multiplier÷(Current−Previous)"],a:1,ex:"Billed kWh=(Current−Previous)×Multiplier."},
+{q:"5-digit register: Previous=97,800, Current=00,300 (rolled over). True difference?",options:["300","2,500","97,500","100,300"],a:1,ex:"(100,000−97,800)+300=2,500."},
+{q:"Previous=45,200, Current=45,950, multiplier=20. Billed kWh?",options:["750 kWh","15,000 kWh","920,000 kWh","37.5 kWh"],a:1,ex:"Difference=750. 750×20=15,000 kWh."},
+{q:"What is register 'rollover'?",options:["Meter failure","Register resetting to zero after maxing out its digits","A software update","A billing dispute process"],a:1,ex:"Rollover occurs when a register's max digit capacity is exceeded and wraps to zero."},
+{q:"CT=400:5, PT=12,000:120. Total multiplier?",options:["80","100","8,000","6,000"],a:2,ex:"CT mult=80, PT mult=100. 80×100=8,000."},
+{q:"Total multiplier=8,000, energy register diff=12.4. Actual kWh?",options:["992 kWh","9,920 kWh","99,200 kWh","124,000 kWh"],a:2,ex:"12.4×8,000=99,200 kWh."},
+{q:"If CT is mistakenly entered as 300:5 instead of correct 400:5, what's the billing impact?",options:["No change","Under-billing (multiplier too low)","Over-billing","No effect on kWh"],a:1,ex:"Lower multiplier (60 vs 80) under-calculates actual usage."},
+{q:"With total multiplier=8,000 and demand register=3.1, actual peak demand?",options:["3.1 kW","310 kW","2,480 kW","24,800 kW"],a:3,ex:"3.1×8,000=24,800 kW."},
+{q:"Scenario: low/negative readings on phase A only, B/C normal. Most likely cause?",options:["Wrong CT ratio on A","Reversed CT polarity on phase A","Blown PT fuse","Normal operation"],a:1,ex:"Single-phase anomaly with others normal is the signature of reversed CT polarity."},
+{q:"Installed CT is 400:5 but billing system has 300:5 programmed. Billing impact?",options:["No impact","Customer under-billed by roughly 1.33×","Customer over-billed by 33%","Only affects power factor"],a:1,ex:"Lower programmed multiplier under-bills actual usage."},
+{q:"Meter shows Phase A=120V, B=120V, C=0V, customer notices no issue. Cause?",options:["Blown PT fuse/open PT winding on C","Phase C equipment is off","Normal wye operation","Failed CT on C"],a:0,ex:"PT circuits don't carry load power, so their failure is invisible to the customer."},
+{q:"Commercial usage drops 45% suddenly, no explanation. First three checks?",options:["Check power factor only","Verify CT/PT ratios, check CT polarity/open-short, verify phase balance","Accuse customer immediately","Ignore, assume software bug"],a:1,ex:"Structured troubleshooting rules out common causes before considering tampering."},
+{q:"Self-contained meter has leftover multiplier=3 programmed from a prior CT meter. Bill impact?",options:["No effect","Bill triples versus actual usage","Bill is cut to 1/3","No relation to billing"],a:1,ex:"Self-contained meters should have multiplier=1; a leftover ×3 triples every bill."},
+{q:"Three-phase motor: A=45A, B=44A, C=0A, motor running hot/loud. What's happening?",options:["Normal balanced operation","Single-phasing from an open phase C conductor","Meter malfunction","Normal startup behavior"],a:1,ex:"Zero current on one phase with elevated others is the classic single-phasing signature."},
+{q:"New meter shows reverse power flow with no customer generation present. Suspect first?",options:["Unauthorized solar","Wiring error — reversed CT polarity or crossed phase connections","Normal operation","Substation malfunction"],a:1,ex:"With no generation source, reverse indication points to installation wiring/polarity error."},
+{q:"What is 'single-phasing'?",options:["Normal single-phase residential operation","A three-phase motor losing one phase and trying to run on the remaining two, overheating","A type of demand billing","A CT test procedure"],a:1,ex:"Single-phasing occurs when one phase conductor opens on a three-phase load, causing overcurrent/overheating on the remaining phases."},
+{q:"What voltage-quantity relationship defines a wye system?",options:["Line-to-line equals phase voltage","Line-to-neutral × √3 = line-to-line","There is no neutral point","All three phases share the same wire"],a:1,ex:"Wye's defining relationship: line-to-line = line-to-neutral × 1.732."},
+{q:"What shape does a delta system's windings form?",options:["A straight line","A triangle (Δ) with no natural neutral","A star with a center point","A circle"],a:1,ex:"Delta windings connect end-to-end forming a triangle shape, hence the name."},
+{q:"Real power is measured in what unit?",options:["kVA","kW","Ohms","Amps"],a:1,ex:"Real (useful) power is measured in kW."},
+{q:"Apparent power is measured in what unit?",options:["kW","kWh","kVA","Volts"],a:2,ex:"Apparent power = V×I, measured in kVA."},
+{q:"A customer has 100 kVA apparent power and PF=0.85. Real power?",options:["100 kW","85 kW","115 kW","15 kW"],a:1,ex:"kW=kVA×PF=100×0.85=85 kW."},
+{q:"What does low power factor mean for utility infrastructure?",options:["No impact","More current flows for the same useful work, straining wires/equipment","Less current flows overall","Voltage automatically corrects"],a:1,ex:"Low PF customers draw more current per unit of real power, straining delivery infrastructure."},
+{q:"A load has 240V across it, 20A flowing. Resistance?",options:["12 ohms","4,800 ohms","0.083 ohms","260 ohms"],a:0,ex:"R=V/I=240/20=12 ohms."},
+{q:"If resistance increases while voltage stays constant, what happens to current?",options:["Increases","Decreases","Stays the same","Voltage changes instead"],a:1,ex:"I=V/R — higher R with constant V means lower I."},
+{q:"Voltage present, but zero current on a known energized load — likely issue?",options:["Short circuit","Open circuit somewhere in the load path","Overvoltage","Normal operation"],a:1,ex:"Voltage with no current flow indicates a break/open somewhere in the circuit path."},
+{q:"A 3kW load runs 4 hours. Energy used?",options:["3 kWh","0.75 kWh","7 kWh","12 kWh"],a:3,ex:"Energy=Power×Time=3×4=12 kWh."},
+{q:"What is the key difference between kW and kWh?",options:["They're identical","kW is a rate (power); kWh is that rate sustained over time (energy)","kWh is power, kW is energy","kW only applies to three-phase systems"],a:1,ex:"kW=instantaneous rate; kWh=energy consumed over time."},
+{q:"Why is three-phase more efficient to transmit than equivalent single-phase circuits?",options:["Needs more conductors","Delivers the same power using fewer conductors, cutting copper/losses","Different frequency","Doesn't need transformers"],a:1,ex:"Three-phase moves more power per conductor, reducing copper and losses for equal delivered power."},
+{q:"Where does the 120° phase offset in three-phase power actually originate?",options:["In the meter","From generator windings physically spaced 120° apart","In the transformer only","From the customer load"],a:1,ex:"Generator coil windings are physically spaced 120° apart, producing offset voltage waves as the rotor spins."},
+{q:"120/208V wye is typically used for what?",options:["Only residential","Office/commercial buildings needing both 120V and 208V from one service","Only industrial motors","Streetlights exclusively"],a:1,ex:"120/208V wye supplies both standard lighting/outlet voltage and 208V three-phase equipment power."},
+{q:"277/480V wye is typically used for what?",options:["Small residential homes","Larger commercial/industrial buildings — 277V for lighting, 480V for motors/equipment","Only underground services","Only single-phase loads"],a:1,ex:"277/480V wye is standard for larger commercial/industrial buildings with big lighting and motor loads."},
+{q:"What should always be verified before landing equipment on an unfamiliar delta service?",options:["Nothing, all delta services are identical","Phase-to-neutral voltage on each leg individually, to catch a high-leg configuration","Only the customer's billing history","The meter's serial number"],a:1,ex:"Checking each leg individually catches a hidden high-leg configuration before connecting 120V loads incorrectly."},
+{q:"What is the relationship between CT ratio and meter multiplier when no PT is present?",options:["They are unrelated","CT ratio (primary÷secondary) IS the meter multiplier","Multiplier is always 1","Multiplier is the inverse of CT ratio"],a:1,ex:"With no PT, the CT ratio's multiplier (primary÷secondary) directly equals the total meter multiplier."},
+{q:"What safety principle applies on a CT/PT-rated meter service?",options:["Only CT rules apply","Only PT rules apply","Both CT (never open secondary) and PT (never short secondary) rules apply simultaneously","No special safety rules apply"],a:2,ex:"CT/PT-rated services have both instrument transformer types present, so both safety rules apply together."},
+{q:"What does independent verification of CT/PT ratios during commissioning prevent?",options:["Nothing important","Large, hard-to-detect billing errors caused by ratio/multiplier mistakes","Only affects power factor","Prevents outages only"],a:1,ex:"With multipliers in the thousands, unverified ratio errors can silently misbill large amounts before detection."},
+{q:"What does a polarity test on a CT confirm?",options:["The CT's physical size","That the H1/X1 relationship is correct, ensuring proper power-direction calculation","The CT's current rating","The wire gauge used"],a:1,ex:"Polarity testing verifies the H1-to-X1 relationship so the meter correctly interprets power flow direction."},
+{q:"A demand register and an energy register both get scaled by what?",options:["Different, unrelated multipliers","The same total meter multiplier (CT×PT)","Only the CT multiplier, never PT","Neither register is scaled"],a:1,ex:"Both demand and energy raw register values are scaled by the same total multiplier."},
+{q:"On a wye system reading 480V line-to-line, what is the approximate line-to-neutral voltage?",options:["480V","277V","208V","120V"],a:1,ex:"480÷1.732≈277V."},
+{q:"What kind of meter is required for most residential single-family homes?",options:["CT/PT-rated","CT-rated only","Self-contained","Demand-only"],a:2,ex:"Residential services are almost always self-contained — current is low enough to pass directly through the meter."},
+{q:"Which best summarizes the overall goal of CTs and PTs in metering?",options:["To make services more complicated for no reason","To scale down large, unsafe real-world current and voltage into small, standardized, safe values a single meter design can accurately measure","To increase customer bills","To eliminate the need for meters"],a:1,ex:"CTs and PTs let one standardized meter safely and accurately measure services of vastly different sizes and voltages."},
+];
+
+/* ============================================================
+   APP STATE & PERSISTENCE
+   ============================================================ */
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+function defaultState(){
+  return {
+    xp:0,
+    completedLessons:{},      // id -> true
+    completedScenarios:{},    // id -> true
+    lessonBest:{},            // id -> score fraction
+    unlockedBadges:{},        // badgeId -> true
+    flashSeen:0,
+    flashKnown:{},            // index -> box (spaced repetition box 0-4)
+    lastVisit:null,
+    streak:0,
+    examHistory:[],           // {date, score, total, pct}
+    dailyChallengeDate:null,
+    dailyChallengeDone:false,
+  };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const s = Object.assign(defaultState(), JSON.parse(raw));
+    return s;
+  }catch(e){ return defaultState(); }
+}
+let STATE = loadState();
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+  scheduleRemotePush();
+}
+
+/* ============================================================
+   MULTI-DEVICE SYNC (Firebase Realtime Database)
+   localStorage stays the instant local cache; Firebase mirrors
+   the whole STATE object to /households/{pairCode}/state so a
+   second device (paired with the same code) picks up changes.
+   ============================================================ */
+let dbRef = null;
+let pushTimer = null;
+
+function sanitizePairCode(code){
+  return code.replace(/[.#$\[\]\/]/g, "_");
+}
+function getPairCode(){
+  let code = localStorage.getItem(PAIR_CODE_KEY);
+  if(!code){
+    const entered = window.prompt(
+      "Enter your shared trainer code — use the same code on both devices so progress syncs between them:",
+      "redding-meterman"
+    );
+    code = (entered && entered.trim()) ? entered.trim() : "redding-meterman";
+    localStorage.setItem(PAIR_CODE_KEY, code);
+  }
+  return code;
+}
+function scheduleRemotePush(){
+  if(!dbRef) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(()=>{
+    dbRef.set(STATE).catch(e=>console.warn("Meterman sync: push failed", e));
+  }, 700);
+}
+
+/* Conservative field-level merge: never lose progress made on
+   either device. Booleans union, counters take the max, exam
+   history unions by (date,score,total,pct). */
+function unionBoolMap(a, b){
+  const out = Object.assign({}, a||{});
+  Object.keys(b||{}).forEach(k=>{ if(b[k]) out[k]=true; });
+  return out;
+}
+function maxNumMap(a, b){
+  const out = Object.assign({}, a||{});
+  Object.keys(b||{}).forEach(k=>{ out[k] = Math.max(out[k]||0, b[k]||0); });
+  return out;
+}
+function mergeExamHistory(a, b){
+  const seen = new Set();
+  const merged = [];
+  (a||[]).concat(b||[]).forEach(entry=>{
+    const key = [entry.date, entry.score, entry.total, entry.pct].join("|");
+    if(!seen.has(key)){ seen.add(key); merged.push(entry); }
+  });
+  merged.sort((x,y)=> (x.date||"").localeCompare(y.date||""));
+  return merged;
+}
+function laterDate(a, b){
+  if(!a) return b||null;
+  if(!b) return a||null;
+  return a > b ? a : b;
+}
+function mergeState(local, remote){
+  const l = Object.assign(defaultState(), local||{});
+  const r = Object.assign(defaultState(), remote||{});
+  return {
+    xp: Math.max(l.xp||0, r.xp||0),
+    completedLessons: unionBoolMap(l.completedLessons, r.completedLessons),
+    completedScenarios: unionBoolMap(l.completedScenarios, r.completedScenarios),
+    lessonBest: maxNumMap(l.lessonBest, r.lessonBest),
+    unlockedBadges: unionBoolMap(l.unlockedBadges, r.unlockedBadges),
+    flashSeen: Math.max(l.flashSeen||0, r.flashSeen||0),
+    flashKnown: maxNumMap(l.flashKnown, r.flashKnown),
+    lastVisit: laterDate(l.lastVisit, r.lastVisit),
+    streak: Math.max(l.streak||0, r.streak||0),
+    examHistory: mergeExamHistory(l.examHistory, r.examHistory),
+    dailyChallengeDate: laterDate(l.dailyChallengeDate, r.dailyChallengeDate),
+    dailyChallengeDone: !!(l.dailyChallengeDone || r.dailyChallengeDone),
+  };
+}
+function initFirebaseSync(){
+  const hasConfig = firebaseConfig && firebaseConfig.apiKey && firebaseConfig.databaseURL;
+  if(!hasConfig){
+    console.warn("Meterman sync: firebaseConfig not set — running in local-only mode.");
+    return;
+  }
+  try{
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database(app);
+    const pairCode = sanitizePairCode(getPairCode());
+    dbRef = db.ref("households/"+pairCode+"/state");
+    dbRef.on("value", (snapshot)=>{
+      const remote = snapshot.val();
+      if(!remote){ scheduleRemotePush(); return; } // nothing remote yet — seed it
+      const merged = mergeState(STATE, remote);
+      const mergedStr = JSON.stringify(merged);
+      if(mergedStr !== JSON.stringify(STATE)){
+        STATE = merged;
+        localStorage.setItem(STORAGE_KEY, mergedStr);
+        render();
+      }
+      if(mergedStr !== JSON.stringify(remote)){
+        scheduleRemotePush();
+      }
+    }, (err)=>{
+      console.warn("Meterman sync: listener error", err);
+    });
+  }catch(e){
+    console.warn("Meterman sync: init failed", e);
+  }
+}
+initFirebaseSync();
+
+/* track daily streak */
+(function trackStreak(){
+  const today = todayStr();
+  if(STATE.lastVisit !== today){
+    const y = new Date(); y.setDate(y.getDate()-1);
+    const yesterday = y.toISOString().slice(0,10);
+    if(STATE.lastVisit === yesterday){ STATE.streak = (STATE.streak||0)+1; }
+    else if(STATE.lastVisit !== today){ STATE.streak = 1; }
+    STATE.lastVisit = today;
+    saveState();
+  }
+})();
+
+function totalLevels(){ return 8; }
+function levelXpTitle(){
+  const xp = STATE.xp;
+  if(xp < 150) return "Trainee";
+  if(xp < 400) return "Field Apprentice";
+  if(xp < 800) return "Advanced Apprentice";
+  if(xp < 1400) return "Senior Apprentice";
+  return "Journeyman Meterman";
+}
+function addXP(n){
+  STATE.xp += n;
+  saveState();
+  showToast("+"+n+" XP");
+}
+function showToast(msg){
+  const t = document.createElement("div");
+  t.className="toast"; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 1800);
+}
+function checkBadges(){
+  BADGES.forEach(b=>{
+    if(STATE.unlockedBadges[b.id]) return;
+    if(b.level){
+      const lvlLessons = LESSONS.filter(l=>l.level===b.level);
+      const lvlDone = lvlLessons.length>0 && lvlLessons.every(l=>STATE.completedLessons[l.id]);
+      const scenariosDone = b.level!==7 || SCENARIOS.every(s=>STATE.completedScenarios[s.id]);
+      const examDone = b.level!==8 || (STATE.examHistory.length>0 && STATE.examHistory[STATE.examHistory.length-1].pct>=80);
+      if(b.level===7 && scenariosDone){ unlockBadge(b.id); }
+      else if(b.level===8 && examDone){ unlockBadge(b.id); }
+      else if(b.level<=6 && lvlDone){ unlockBadge(b.id); }
+    }
+  });
+  if(STATE.streak>=3 && !STATE.unlockedBadges["streak3"]) unlockBadge("streak3");
+  if(STATE.flashSeen>=50 && !STATE.unlockedBadges["flash50"]) unlockBadge("flash50");
+}
+function unlockBadge(id){
+  STATE.unlockedBadges[id]=true; saveState();
+  const b = BADGES.find(x=>x.id===id);
+  showToast("🏅 Badge unlocked: "+(b?b.name:id));
+}
+
+/* ---------------- ROUTER / RENDER ---------------- */
+let VIEW = {name:"dashboard"};
+
+function renderStatsBar(){
+  const bar = document.getElementById("statsBar");
+  const lessonsDone = Object.keys(STATE.completedLessons).length;
+  bar.innerHTML = `
+    <div class="stat"><b>${STATE.xp}</b>XP</div>
+    <div class="stat"><b>${levelXpTitle()}</b>Rank</div>
+    <div class="stat"><b>${lessonsDone}/${LESSONS.length}</b>Lessons</div>
+    <div class="stat"><b>${STATE.streak||0}🔥</b>Day Streak</div>
+    <div class="stat"><b>${Object.keys(STATE.unlockedBadges).length}/${BADGES.length}</b>Badges</div>
+  `;
+}
+
+function go(view){ VIEW = view; render(); window.scrollTo(0,0); }
+
+function render(){
+  renderStatsBar();
+  checkBadges();
+  const app = document.getElementById("app");
+  if(VIEW.name==="dashboard") app.innerHTML = renderDashboard();
+  else if(VIEW.name==="level") app.innerHTML = renderLevel(VIEW.level);
+  else if(VIEW.name==="lesson") app.innerHTML = renderLesson(VIEW.id);
+  else if(VIEW.name==="scenario") app.innerHTML = renderScenario(VIEW.id);
+  else if(VIEW.name==="flashcards") app.innerHTML = renderFlashcards();
+  else if(VIEW.name==="exam") app.innerHTML = renderExamIntro();
+  else if(VIEW.name==="examRunning") app.innerHTML = renderExamRunning();
+  else if(VIEW.name==="examResults") app.innerHTML = renderExamResults();
+  else if(VIEW.name==="badges") app.innerHTML = renderBadges();
+  wireEvents();
+}
+
+const LEVEL_TITLES = {
+  1:"Level 1 — Electrical Fundamentals",
+  2:"Level 2 — Three-Phase Fundamentals",
+  3:"Level 3 — Current Transformers (CTs)",
+  4:"Level 4 — Potential Transformers (PTs)",
+  5:"Level 5 — Commercial Metering",
+  6:"Level 6 — Meter Reading & Calculations",
+  7:"Level 7 — Troubleshooting",
+  8:"Level 8 — Apprenticeship Test Prep (100-Q Exam)",
+};
+
+function levelLocked(n){
+  if(n===1) return false;
+  const prevLessons = LESSONS.filter(l=>l.level===n-1);
+  if(n-1===7) return !SCENARIOS.every(s=>STATE.completedScenarios[s.id]);
+  if(prevLessons.length===0) return false;
+  return !prevLessons.every(l=>STATE.completedLessons[l.id]);
+}
+function levelDone(n){
+  if(n===7) return SCENARIOS.every(s=>STATE.completedScenarios[s.id]);
+  if(n===8) return STATE.examHistory.length>0;
+  const lvlLessons = LESSONS.filter(l=>l.level===n);
+  return lvlLessons.length>0 && lvlLessons.every(l=>STATE.completedLessons[l.id]);
+}
+
+function renderDashboard(){
+  let html = `<div class="card">
+    <div class="pill">Redding Electric Utility · Meterman Apprentice Program</div>
+    <h2 style="margin-top:0">Welcome back${STATE.xp>0?"":""}, Apprentice.</h2>
+    <p class="smallmuted">Work through each level in order. Complete every lesson quiz to unlock the next level. Finish Level 7's troubleshooting scenarios and pass the Level 8 exam to earn your Journeyman Meterman badge.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <button data-action="flashcards">📇 Flash Cards</button>
+      <button class="secondary" data-action="badges">🏅 View Badges</button>
+    </div>
+  </div>
+  <div class="grid">`;
+  for(let n=1;n<=8;n++){
+    const locked = levelLocked(n);
+    const done = levelDone(n);
+    const lvlLessons = LESSONS.filter(l=>l.level===n);
+    let sub = "";
+    if(n<=6) sub = `${lvlLessons.filter(l=>STATE.completedLessons[l.id]).length}/${lvlLessons.length} lessons complete`;
+    else if(n===7) sub = `${SCENARIOS.filter(s=>STATE.completedScenarios[s.id]).length}/${SCENARIOS.length} scenarios solved`;
+    else sub = STATE.examHistory.length ? `Best: ${Math.max(...STATE.examHistory.map(e=>e.pct))}%` : "Not attempted";
+    html += `<div class="card levelcard ${locked?"locked":""} ${done?"done":""}" ${locked?"":`data-action="level" data-level="${n}"`}>
+      <span class="tag">LEVEL ${n}</span>
+      <h3>${LEVEL_TITLES[n].replace(/^Level \d+ — /,"")}</h3>
+      <div class="smallmuted">${locked?"🔒 Complete the previous level to unlock":sub}</div>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderBadges(){
+  let html = `<div class="card"><button class="secondary" data-action="dashboard">← Back</button>
+  <h2>Badges & Achievements</h2><div class="badgebar">`;
+  BADGES.forEach(b=>{
+    const unlocked = STATE.unlockedBadges[b.id];
+    html += `<div class="badge ${unlocked?"":"locked"}" title="${b.desc}">${unlocked?"🏅":"🔒"} ${b.name}</div>`;
+  });
+  html += `</div></div>`;
+  return html;
+}
+
+function renderLevel(n){
+  if(n===7) return renderLevel7();
+  if(n===8) return renderExamIntro();
+  const lvlLessons = LESSONS.filter(l=>l.level===n);
+  let html = `<div class="card"><button class="secondary" data-action="dashboard">← Back to Dashboard</button>
+  <h2>${LEVEL_TITLES[n]}</h2></div><div class="grid">`;
+  lvlLessons.forEach((l,i)=>{
+    const done = STATE.completedLessons[l.id];
+    const locked = i>0 && !STATE.completedLessons[lvlLessons[i-1].id];
+    html += `<div class="card levelcard ${locked?"locked":""} ${done?"done":""}" ${locked?"":`data-action="lesson" data-id="${l.id}"`}>
+      <span class="tag">${l.tag}</span>
+      <h3>${done?"✅ ":""}${l.title}</h3>
+      <div class="smallmuted">${locked?"🔒 Complete the previous lesson first":(done?"Completed — best score "+Math.round((STATE.lessonBest[l.id]||0)*100)+"%":"Not started")}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+function renderLevel7(){
+  let html = `<div class="card"><button class="secondary" data-action="dashboard">← Back to Dashboard</button>
+  <h2>${LEVEL_TITLES[7]}</h2>
+  <p class="smallmuted">Real field scenarios. Read the setup, then diagnose the problem.</p></div><div class="grid">`;
+  SCENARIOS.forEach(s=>{
+    const done = STATE.completedScenarios[s.id];
+    html += `<div class="card levelcard ${done?"done":""}" data-action="scenario" data-id="${s.id}">
+      <span class="tag">${s.tag}</span>
+      <h3>${done?"✅ ":""}${s.title}</h3>
+      <div class="smallmuted">${done?"Solved":"Click to diagnose"}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+function renderLesson(id){
+  const l = LESSONS.find(x=>x.id===id);
+  const lvlLessons = LESSONS.filter(x=>x.level===l.level);
+  const idx = lvlLessons.findIndex(x=>x.id===id);
+  let html = `<div class="card">
+    <button class="secondary" data-action="level" data-level="${l.level}">← Back to ${LEVEL_TITLES[l.level]}</button>
+    <div class="pill">${l.tag} · Lesson ${idx+1} of ${lvlLessons.length}</div>
+    <h2>${l.title}</h2>
+    ${l.content}
+    <hr>
+    <h3>📝 Practice Quiz (${l.quiz.length} questions)</h3>
+    <div id="quizArea" data-qid="${l.id}" data-kind="lesson"></div>
+  </div>`;
+  return html;
+}
+
+function renderScenario(id){
+  const s = SCENARIOS.find(x=>x.id===id);
+  let html = `<div class="card">
+    <button class="secondary" data-action="level" data-level="7">← Back to Troubleshooting</button>
+    <div class="pill">${s.tag}</div>
+    <h2>${s.title}</h2>
+    <p><b>Field Setup:</b> ${s.setup}</p>
+    <p><b>${s.question}</b></p>
+    <div id="scenarioArea" data-id="${s.id}"></div>
+  </div>`;
+  return html;
+}
+
+/* ---------------- QUIZ ENGINE (shared for lessons + scenarios) ---------------- */
+function renderQuizInto(container, questions, onAllDone){
+  let idx = 0, correctCount = 0;
+  function renderQ(){
+    const q = questions[idx];
+    const optsHtml = q.options.map((o,i)=>`<button class="qopt" data-i="${i}">${o}</button>`).join("");
+    container.innerHTML = `<p class="smallmuted">Question ${idx+1} of ${questions.length}</p>
+      <p><b>${q.q}</b></p>
+      <div class="opts">${optsHtml}</div>
+      <div id="qExplain"></div>
+      <div style="margin-top:10px;" id="qNext"></div>`;
+    const answerIdx = q.answer!==undefined?q.answer:q.a;
+    container.querySelectorAll(".qopt").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        if(btn.classList.contains("disabled")) return;
+        container.querySelectorAll(".qopt").forEach(b=>b.classList.add("disabled"));
+        const chosen = parseInt(btn.dataset.i);
+        if(chosen===answerIdx){ btn.classList.add("correct"); correctCount++; addXP(10); }
+        else{
+          btn.classList.add("wrong");
+          container.querySelector(`.qopt[data-i="${answerIdx}"]`).classList.add("correct");
+        }
+        document.getElementById("qExplain").innerHTML = `<div class="explain">${q.explain||q.ex}</div>`;
+        const nextWrap = document.getElementById("qNext");
+        if(idx < questions.length-1){
+          nextWrap.innerHTML = `<button id="nextQBtn">Next Question →</button>`;
+          document.getElementById("nextQBtn").addEventListener("click", ()=>{ idx++; renderQ(); });
+        } else {
+          nextWrap.innerHTML = `<button id="finishQuizBtn">Finish</button>`;
+          document.getElementById("finishQuizBtn").addEventListener("click", ()=>{ onAllDone(correctCount, questions.length); });
+        }
+      });
+    });
+  }
+  renderQ();
+}
+
+function wireEvents(){
+  document.querySelectorAll("[data-action]").forEach(el=>{
+    el.addEventListener("click", (e)=>{
+      const action = el.dataset.action;
+      if(action==="dashboard") go({name:"dashboard"});
+      else if(action==="level") go({name:"level", level:parseInt(el.dataset.level)});
+      else if(action==="lesson") go({name:"lesson", id:el.dataset.id});
+      else if(action==="scenario") go({name:"scenario", id:el.dataset.id});
+      else if(action==="flashcards") go({name:"flashcards"});
+      else if(action==="badges") go({name:"badges"});
+      else if(action==="exam") go({name:"exam"});
+    });
+  });
+
+  // lesson quiz
+  const quizArea = document.getElementById("quizArea");
+  if(quizArea){
+    const lesson = LESSONS.find(x=>x.id===quizArea.dataset.qid);
+    renderQuizInto(quizArea, lesson.quiz, (correct,total)=>{
+      const frac = correct/total;
+      const prevBest = STATE.lessonBest[lesson.id]||0;
+      STATE.lessonBest[lesson.id] = Math.max(prevBest, frac);
+      const firstTime = !STATE.completedLessons[lesson.id];
+      STATE.completedLessons[lesson.id] = true;
+      if(firstTime) addXP(25);
+      saveState();
+      quizArea.innerHTML += `<div class="explain" style="margin-top:14px;">✅ Lesson complete! You scored ${correct}/${total} (${Math.round(frac*100)}%). <br><button style="margin-top:10px" data-action="level" data-level="${lesson.level}">Back to level</button></div>`;
+      wireEvents();
+      checkBadges();
+    });
+  }
+
+  // scenario
+  const scenArea = document.getElementById("scenarioArea");
+  if(scenArea){
+    const s = SCENARIOS.find(x=>x.id===scenArea.dataset.id);
+    const optsHtml = s.options.map((o,i)=>`<button class="qopt" data-i="${i}">${o}</button>`).join("");
+    scenArea.innerHTML = `<div class="opts">${optsHtml}</div><div id="scenExplain"></div><div id="scenNext" style="margin-top:10px;"></div>`;
+    scenArea.querySelectorAll(".qopt").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        if(btn.classList.contains("disabled")) return;
+        scenArea.querySelectorAll(".qopt").forEach(b=>b.classList.add("disabled"));
+        const chosen = parseInt(btn.dataset.i);
+        if(chosen===s.answer){ btn.classList.add("correct"); addXP(20); }
+        else{
+          btn.classList.add("wrong");
+          scenArea.querySelector(`.qopt[data-i="${s.answer}"]`).classList.add("correct");
+        }
+        document.getElementById("scenExplain").innerHTML = `<div class="explain">${s.explain}</div>`;
+        STATE.completedScenarios[s.id] = true; saveState(); checkBadges();
+        document.getElementById("scenNext").innerHTML = `<button data-action="level" data-level="7">Back to Troubleshooting</button>`;
+        wireEvents();
+      });
+    });
+  }
+
+  wireFlashcards();
+  wireExam();
+}
+
+/* ---------------- FLASHCARDS (spaced repetition, simple Leitner system) ---------------- */
+let flashIdx = 0, flashFlipped = false, flashOrder = [];
+function buildFlashOrder(){
+  // weight cards with lower "box" (less known) more heavily
+  const order = [];
+  FLASHCARDS.forEach((c,i)=>{
+    const box = STATE.flashKnown[i]||0;
+    const weight = Math.max(1, 4-box);
+    for(let k=0;k<weight;k++) order.push(i);
+  });
+  for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  return order;
+}
+function renderFlashcards(){
+  if(flashOrder.length===0){ flashOrder = buildFlashOrder(); flashIdx=0; }
+  const cardIdx = flashOrder[flashIdx % flashOrder.length];
+  const card = FLASHCARDS[cardIdx];
+  return `<div class="card">
+    <button class="secondary" data-action="dashboard">← Back to Dashboard</button>
+    <h2>📇 Flash Cards</h2>
+    <p class="smallmuted">Card ${ (flashIdx%flashOrder.length)+1 } of ${flashOrder.length} in this round · Reviewed ${STATE.flashSeen} total · Click card to flip</p>
+    <div class="flashwrap">
+      <div class="flashcard" id="flashcardEl">${flashFlipped?card.back:card.front}</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+      <button class="secondary" id="flashKnowBtn" ${flashFlipped?"":"disabled"}>✅ I knew it</button>
+      <button class="secondary" id="flashDontBtn" ${flashFlipped?"":"disabled"}>❌ Still learning</button>
+      <button id="flashSkipBtn">Skip / Next →</button>
+    </div>
+  </div>`;
+}
+function wireFlashcards(){
+  const el = document.getElementById("flashcardEl");
+  if(!el) return;
+  el.addEventListener("click", ()=>{ flashFlipped=!flashFlipped; go({name:"flashcards"}); });
+  const cardIdx = flashOrder[flashIdx % flashOrder.length];
+  const knowBtn = document.getElementById("flashKnowBtn");
+  const dontBtn = document.getElementById("flashDontBtn");
+  const skipBtn = document.getElementById("flashSkipBtn");
+  if(knowBtn) knowBtn.addEventListener("click", ()=>{
+    STATE.flashKnown[cardIdx] = Math.min(4,(STATE.flashKnown[cardIdx]||0)+1);
+    STATE.flashSeen++; addXP(5); saveState(); checkBadges();
+    flashIdx++; flashFlipped=false; go({name:"flashcards"});
+  });
+  if(dontBtn) dontBtn.addEventListener("click", ()=>{
+    STATE.flashKnown[cardIdx] = 0;
+    STATE.flashSeen++; saveState();
+    flashIdx++; flashFlipped=false; go({name:"flashcards"});
+  });
+  if(skipBtn) skipBtn.addEventListener("click", ()=>{
+    flashIdx++; flashFlipped=false; go({name:"flashcards"});
+  });
+}
+
+/* ---------------- 100-QUESTION EXAM ---------------- */
+let examQuestions = [], examAnswers = {}, examCurrent = 0;
+function renderExamIntro(){
+  const history = STATE.examHistory;
+  return `<div class="card">
+    <button class="secondary" data-action="dashboard">← Back to Dashboard</button>
+    <h2>${LEVEL_TITLES[8]}</h2>
+    <p>This is the full 100-question Apprenticeship Entrance practice exam, covering every topic from Level 1 through Level 7 — electrical fundamentals, three-phase systems, CTs, PTs, commercial metering, calculations, and troubleshooting. Questions are randomized and multiple choice. Score 80% or higher to earn the <b>Journeyman Meterman</b> badge.</p>
+    ${history.length? `<p class="smallmuted">Previous attempts: ${history.map(h=>h.pct+"%").join(", ")}</p>`:""}
+    <button id="startExamBtn">Start 100-Question Exam</button>
+  </div>`;
+}
+function wireExam(){
+  const startBtn = document.getElementById("startExamBtn");
+  if(startBtn){
+    startBtn.addEventListener("click", ()=>{
+      examQuestions = [...EXAM].sort(()=>Math.random()-0.5);
+      examAnswers = {}; examCurrent = 0;
+      go({name:"examRunning"});
+    });
+  }
+  const submitBtn = document.getElementById("submitExamBtn");
+  if(submitBtn){
+    submitBtn.addEventListener("click", finishExam);
+  }
+  document.querySelectorAll(".examgrid div").forEach(cell=>{
+    cell.addEventListener("click", ()=>{ examCurrent = parseInt(cell.dataset.idx); go({name:"examRunning"}); });
+  });
+  const eopts = document.querySelectorAll(".examOpt");
+  eopts.forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      examAnswers[examCurrent] = parseInt(btn.dataset.i);
+      if(examCurrent < examQuestions.length-1) examCurrent++;
+      go({name:"examRunning"});
+    });
+  });
+  const prevBtn = document.getElementById("examPrevBtn");
+  if(prevBtn) prevBtn.addEventListener("click", ()=>{ if(examCurrent>0){examCurrent--; go({name:"examRunning"});} });
+  const nextBtn = document.getElementById("examNextBtn");
+  if(nextBtn) nextBtn.addEventListener("click", ()=>{ if(examCurrent<examQuestions.length-1){examCurrent++; go({name:"examRunning"});} });
+}
+function renderExamRunning(){
+  const q = examQuestions[examCurrent];
+  const answered = examAnswers[examCurrent];
+  const optsHtml = q.options.map((o,i)=>`<button class="qopt examOpt ${answered===i?"correct":""}" data-i="${i}">${o}</button>`).join("");
+  let gridHtml = "";
+  examQuestions.forEach((_,i)=>{
+    gridHtml += `<div class="${examAnswers[i]!==undefined?"answered":""} ${i===examCurrent?"current":""}" data-idx="${i}">${i+1}</div>`;
+  });
+  return `<div class="card">
+    <p class="smallmuted">Question ${examCurrent+1} of ${examQuestions.length} · Answered: ${Object.keys(examAnswers).length}/${examQuestions.length}</p>
+    <div class="examgrid">${gridHtml}</div>
+    <p><b>${q.q}</b></p>
+    <div class="opts">${optsHtml}</div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="secondary" id="examPrevBtn" ${examCurrent===0?"disabled":""}>← Previous</button>
+      <button class="secondary" id="examNextBtn" ${examCurrent===examQuestions.length-1?"disabled":""}>Next →</button>
+      <button id="submitExamBtn">Submit Exam</button>
+    </div>
+  </div>`;
+}
+function finishExam(){
+  let correct = 0;
+  const detail = examQuestions.map((q,i)=>{
+    const chosen = examAnswers[i];
+    const isCorrect = chosen===q.a;
+    if(isCorrect) correct++;
+    return {q, chosen, isCorrect};
+  });
+  const pct = Math.round((correct/examQuestions.length)*100);
+  STATE.examHistory.push({date:todayStr(), score:correct, total:examQuestions.length, pct});
+  addXP(correct*5);
+  if(pct>=80){ showToast("🎉 Passed! Journeyman Meterman badge earned!"); }
+  saveState();
+  checkBadges();
+  window._lastExamDetail = detail;
+  go({name:"examResults"});
+}
+function renderExamResults(){
+  const last = STATE.examHistory[STATE.examHistory.length-1];
+  const detail = window._lastExamDetail||[];
+  const wrong = detail.filter(d=>!d.isCorrect);
+  let html = `<div class="card">
+    <button class="secondary" data-action="dashboard">← Back to Dashboard</button>
+    <h2>Exam Results</h2>
+    <p style="font-size:1.4rem;"><b>${last.score} / ${last.total} correct (${last.pct}%)</b></p>
+    <div class="progressbar"><div style="width:${last.pct}%"></div></div>
+    <p>${last.pct>=80?"✅ Passing score! Great work.":"Keep studying — review the missed questions below and try again."}</p>
+  </div>`;
+  if(wrong.length){
+    html += `<div class="card"><h3>Review: ${wrong.length} Missed Questions</h3>`;
+    wrong.forEach(w=>{
+      html += `<div class="explain" style="margin-bottom:10px;">
+        <b>${w.q.q}</b><br>
+        Your answer: ${w.chosen!==undefined? w.q.options[w.chosen] : "(skipped)"}<br>
+        Correct answer: ${w.q.options[w.q.a]}<br>
+        <span class="smallmuted">${w.q.ex}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  html += `<div class="card"><button data-action="exam">Retake Exam</button></div>`;
+  return html;
+}
+
+/* ---------------- DAILY CHALLENGE (bonus, shown as a toast on first load each day) ---------------- */
+(function dailyChallenge(){
+  const today = todayStr();
+  if(STATE.dailyChallengeDate !== today){
+    STATE.dailyChallengeDate = today;
+    STATE.dailyChallengeDone = false;
+    saveState();
+  }
+})();
+
+/* ---------------- INIT ---------------- */
+render();
+</script>
+</body>
+</html>
